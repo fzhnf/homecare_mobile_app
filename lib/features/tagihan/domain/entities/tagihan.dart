@@ -41,6 +41,13 @@ class Tagihan extends Equatable {
     required this.statusPembayaran,
     this.dicetakOleh,
     this.tanggalCetak,
+    // Additional fields from PHP model
+    this.primaryIcd,
+    this.terbilang,
+    this.printLocation,
+    this.serverTime,
+    this.computerTime,
+    // Relationships
     this.items,
     this.registrasi,
     this.createdAt,
@@ -70,11 +77,27 @@ class Tagihan extends Equatable {
   /// Payment status
   final StatusPembayaran statusPembayaran;
 
-  /// Printed by (user name)
-  final String? dicetakOleh;
+  /// Printed by (user ID)
+  final int? dicetakOleh;
 
   /// Print date
   final DateTime? tanggalCetak;
+
+  // Additional fields from PHP model
+  /// Primary ICD diagnosis
+  final String? primaryIcd;
+
+  /// Amount in words (terbilang)
+  final String? terbilang;
+
+  /// Print location
+  final String? printLocation;
+
+  /// Server timestamp
+  final DateTime? serverTime;
+
+  /// Computer timestamp
+  final DateTime? computerTime;
 
   /// Invoice line items
   final List<TagihanItem>? items;
@@ -113,25 +136,51 @@ class TagihanItem extends Equatable {
   const TagihanItem({
     required this.id,
     required this.tagihanId,
-    required this.tindakanId,
-    required this.nama,
+    required this.deskripsi,
     required this.jumlah,
     required this.hargaSatuan,
     this.diskon = 0,
     required this.subtotal,
+    // Additional fields from PHP model
+    this.kategoriLayananId,
+    this.kodeLayanan,
+    this.tanggalLayanan,
+    this.urutan,
   });
 
   final int id;
   final int tagihanId;
-  final int tindakanId;
-  final String nama;
+
+  /// Item description
+  final String deskripsi;
+
+  /// Quantity
   final int jumlah;
+
+  /// Unit price
   final double hargaSatuan;
+
+  /// Discount
   final double diskon;
+
+  /// Subtotal
   final double subtotal;
 
+  // Additional fields from PHP model
+  /// Service category ID
+  final int? kategoriLayananId;
+
+  /// Service code
+  final String? kodeLayanan;
+
+  /// Service date
+  final DateTime? tanggalLayanan;
+
+  /// Display order
+  final int? urutan;
+
   @override
-  List<Object?> get props => [id, tagihanId, tindakanId, nama, subtotal];
+  List<Object?> get props => [id, tagihanId, deskripsi, subtotal];
 
   /// Get formatted subtotal.
   String get formattedSubtotal {

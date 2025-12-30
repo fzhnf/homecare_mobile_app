@@ -21,6 +21,15 @@ class RegistrasiModel extends Registrasi {
     super.eselon,
     required super.status,
     super.filePersetujuan,
+    super.asalPasien,
+    super.dokterId,
+    super.isCash,
+    super.isPribadi,
+    super.kodePoli,
+    super.noUrut,
+    super.pagiSore,
+    super.pasienBaru,
+    // Relationships
     super.pasien,
     super.anamnesa,
     super.icdList,
@@ -49,6 +58,15 @@ class RegistrasiModel extends Registrasi {
       eselon: json['eselon'] as String?,
       status: RegistrasiStatus.fromString(json['status'] as String?),
       filePersetujuan: json['file_persetujuan'] as String?,
+      asalPasien: json['asal_pasien'] as String?,
+      dokterId: json['dokter_id'] as int?,
+      isCash: json['is_cash'] == true || json['is_cash'] == 1,
+      isPribadi: json['is_pribadi'] == true || json['is_pribadi'] == 1,
+      kodePoli: json['kode_poli'] as String?,
+      noUrut: json['no_urut'] as int?,
+      pagiSore: json['pagi_sore'] as String?,
+      pasienBaru: json['pasien_baru'] == true || json['pasien_baru'] == 1,
+      // Relationships
       pasien: json['pasien'] != null
           ? PasienModel.fromJson(json['pasien'] as Map<String, dynamic>)
           : null,
@@ -59,12 +77,23 @@ class RegistrasiModel extends Registrasi {
           ? (json['icds'] as List<dynamic>)
                 .map((e) => IcdModel.fromJson(e as Map<String, dynamic>))
                 .toList()
-          : null,
+          : (json['icd'] != null
+                ? (json['icd'] as List<dynamic>)
+                      .map((e) => IcdModel.fromJson(e as Map<String, dynamic>))
+                      .toList()
+                : null),
       tindakanList: json['tindakans'] != null
           ? (json['tindakans'] as List<dynamic>)
                 .map((e) => TindakanModel.fromJson(e as Map<String, dynamic>))
                 .toList()
-          : null,
+          : (json['tindakan'] != null
+                ? (json['tindakan'] as List<dynamic>)
+                      .map(
+                        (e) =>
+                            TindakanModel.fromJson(e as Map<String, dynamic>),
+                      )
+                      .toList()
+                : null),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -87,6 +116,15 @@ class RegistrasiModel extends Registrasi {
       if (penanggungTelepon != null) 'penanggung_telepon': penanggungTelepon,
       if (penanggungId != null) 'penanggung_id': penanggungId,
       if (eselon != null) 'eselon': eselon,
+      // Additional fields
+      if (asalPasien != null) 'asal_pasien': asalPasien,
+      if (dokterId != null) 'dokter_id': dokterId,
+      if (isCash != null) 'is_cash': isCash! ? 1 : 0,
+      if (isPribadi != null) 'is_pribadi': isPribadi! ? 1 : 0,
+      if (kodePoli != null) 'kode_poli': kodePoli,
+      if (noUrut != null) 'no_urut': noUrut,
+      if (pagiSore != null) 'pagi_sore': pagiSore,
+      if (pasienBaru != null) 'pasien_baru': pasienBaru! ? 1 : 0,
     };
   }
 }

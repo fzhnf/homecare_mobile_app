@@ -43,6 +43,15 @@ class Registrasi extends Equatable {
     this.eselon,
     required this.status,
     this.filePersetujuan,
+    this.asalPasien,
+    this.dokterId,
+    this.isCash,
+    this.isPribadi,
+    this.kodePoli,
+    this.noUrut,
+    this.pagiSore,
+    this.pasienBaru,
+    // Relationships
     this.pasien,
     this.anamnesa,
     this.icdList,
@@ -92,6 +101,30 @@ class Registrasi extends Equatable {
 
   /// Consent form file path
   final String? filePersetujuan;
+
+  /// Patient origin
+  final String? asalPasien;
+
+  /// Doctor ID
+  final int? dokterId;
+
+  /// Cash payment flag
+  final bool? isCash;
+
+  /// Private patient flag
+  final bool? isPribadi;
+
+  /// Poli code
+  final String? kodePoli;
+
+  /// Queue number
+  final int? noUrut;
+
+  /// Morning/afternoon shift
+  final String? pagiSore;
+
+  /// New patient flag
+  final bool? pasienBaru;
 
   // Relationships
   final Pasien? pasien;

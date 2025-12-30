@@ -31,8 +31,30 @@ class Anamnesa extends Equatable {
     this.gangguanCairan,
     this.lainnya,
     this.pemeriksaanFisik,
+    this.diagnosis,
     this.rencanaDanTerapi,
     this.pemeriksaanPenunjang,
+    // Fall risk assessment
+    this.caraBerjalan,
+    this.caraBerjalan2,
+    this.menopang,
+    this.risiko,
+    // Nutrition assessment
+    this.nutrisiBb,
+    this.asupMakan,
+    this.strongKids1,
+    this.strongKids2,
+    this.strongKids3,
+    this.strongKids4,
+    // Care plan
+    this.kontrol,
+    this.jenisPerawatan,
+    this.edukasi,
+    this.edukasiKet,
+    this.rencUsiaLanjut,
+    this.rencHmbtnMobil,
+    this.rencLayananMedis,
+    this.rencTergntOrg,
     this.tanggal,
     this.poliId,
     this.dokterId,
@@ -86,8 +108,33 @@ class Anamnesa extends Equatable {
 
   // Clinical notes
   final String? pemeriksaanFisik;
+  final String? diagnosis;
   final String? rencanaDanTerapi;
   final String? pemeriksaanPenunjang;
+
+  // Fall risk assessment (Risiko Jatuh)
+  final String? caraBerjalan;
+  final String? caraBerjalan2;
+  final String? menopang;
+  final String? risiko;
+
+  // Nutrition assessment (Skrining Gizi)
+  final String? nutrisiBb;
+  final String? asupMakan;
+  final String? strongKids1;
+  final String? strongKids2;
+  final String? strongKids3;
+  final String? strongKids4;
+
+  // Care plan (Rencana Perawatan)
+  final String? kontrol;
+  final String? jenisPerawatan;
+  final String? edukasi;
+  final String? edukasiKet;
+  final String? rencUsiaLanjut;
+  final String? rencHmbtnMobil;
+  final String? rencLayananMedis;
+  final String? rencTergntOrg;
 
   // References
   final DateTime? tanggal;

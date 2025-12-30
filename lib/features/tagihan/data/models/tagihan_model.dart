@@ -14,6 +14,11 @@ class TagihanModel extends Tagihan {
     required super.statusPembayaran,
     super.dicetakOleh,
     super.tanggalCetak,
+    super.primaryIcd,
+    super.terbilang,
+    super.printLocation,
+    super.serverTime,
+    super.computerTime,
     super.items,
     super.registrasi,
     super.createdAt,
@@ -36,9 +41,19 @@ class TagihanModel extends Tagihan {
       statusPembayaran: StatusPembayaran.fromString(
         json['status_pembayaran'] as String?,
       ),
-      dicetakOleh: json['dicetak_oleh'] as String?,
+      dicetakOleh: json['dicetak_oleh'] as int?,
       tanggalCetak: json['tanggal_cetak'] != null
           ? DateTime.tryParse(json['tanggal_cetak'] as String)
+          : null,
+      // Additional fields from PHP model
+      primaryIcd: json['primary_icd'] as String?,
+      terbilang: json['terbilang'] as String?,
+      printLocation: json['print_location'] as String?,
+      serverTime: json['server_time'] != null
+          ? DateTime.tryParse(json['server_time'] as String)
+          : null,
+      computerTime: json['computer_time'] != null
+          ? DateTime.tryParse(json['computer_time'] as String)
           : null,
       items: json['items'] != null
           ? (json['items'] as List<dynamic>)
@@ -76,24 +91,34 @@ class TagihanItemModel extends TagihanItem {
   const TagihanItemModel({
     required super.id,
     required super.tagihanId,
-    required super.tindakanId,
-    required super.nama,
+    required super.deskripsi,
     required super.jumlah,
     required super.hargaSatuan,
     super.diskon = 0,
     required super.subtotal,
+    super.kategoriLayananId,
+    super.kodeLayanan,
+    super.tanggalLayanan,
+    super.urutan,
   });
 
   factory TagihanItemModel.fromJson(Map<String, dynamic> json) {
     return TagihanItemModel(
       id: json['id'] as int,
       tagihanId: json['tagihan_id'] as int,
-      tindakanId: json['tindakan_id'] as int,
-      nama: json['nama'] as String? ?? '',
+      // Support both 'deskripsi' (PHP field name) and 'nama' (legacy)
+      deskripsi: json['deskripsi'] as String? ?? json['nama'] as String? ?? '',
       jumlah: json['jumlah'] as int? ?? 1,
       hargaSatuan: (json['harga_satuan'] as num?)?.toDouble() ?? 0.0,
       diskon: (json['diskon'] as num?)?.toDouble() ?? 0.0,
       subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
+      // Additional fields from PHP model
+      kategoriLayananId: json['kategori_layanan_id'] as int?,
+      kodeLayanan: json['kode_layanan'] as String?,
+      tanggalLayanan: json['tanggal_layanan'] != null
+          ? DateTime.tryParse(json['tanggal_layanan'] as String)
+          : null,
+      urutan: json['urutan'] as int?,
     );
   }
 
@@ -101,12 +126,16 @@ class TagihanItemModel extends TagihanItem {
     return {
       'id': id,
       'tagihan_id': tagihanId,
-      'tindakan_id': tindakanId,
-      'nama': nama,
+      'deskripsi': deskripsi,
       'jumlah': jumlah,
       'harga_satuan': hargaSatuan,
       'diskon': diskon,
       'subtotal': subtotal,
+      if (kategoriLayananId != null) 'kategori_layanan_id': kategoriLayananId,
+      if (kodeLayanan != null) 'kode_layanan': kodeLayanan,
+      if (tanggalLayanan != null)
+        'tanggal_layanan': tanggalLayanan!.toIso8601String().split('T').first,
+      if (urutan != null) 'urutan': urutan,
     };
   }
 }

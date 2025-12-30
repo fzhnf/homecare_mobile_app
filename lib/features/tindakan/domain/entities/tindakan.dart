@@ -4,9 +4,8 @@ import 'package:equatable/equatable.dart';
 class Tindakan extends Equatable {
   const Tindakan({
     required this.id,
-    required this.tindakanId,
     required this.kode,
-    required this.tindakanDesc,
+    required this.deskripsi,
     required this.tarif,
     this.isActive = true,
     this.pivot,
@@ -16,14 +15,11 @@ class Tindakan extends Equatable {
 
   final int id;
 
-  /// Procedure ID (internal reference)
-  final String tindakanId;
-
   /// Procedure code
   final String kode;
 
   /// Procedure description
-  final String tindakanDesc;
+  final String deskripsi;
 
   /// Base tariff/price
   final double tarif;
@@ -38,10 +34,10 @@ class Tindakan extends Equatable {
   final DateTime? updatedAt;
 
   @override
-  List<Object?> get props => [id, kode, tindakanDesc, tarif];
+  List<Object?> get props => [id, kode, deskripsi, tarif];
 
   /// Get display text (code + description).
-  String get displayText => '$kode - $tindakanDesc';
+  String get displayText => '$kode - $deskripsi';
 
   /// Get formatted tariff.
   String get formattedTarif {

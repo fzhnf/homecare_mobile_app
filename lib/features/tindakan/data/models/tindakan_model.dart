@@ -4,9 +4,8 @@ import '../../domain/entities/tindakan.dart';
 class TindakanModel extends Tindakan {
   const TindakanModel({
     required super.id,
-    required super.tindakanId,
     required super.kode,
-    required super.tindakanDesc,
+    required super.deskripsi,
     required super.tarif,
     super.isActive = true,
     super.pivot,
@@ -18,9 +17,9 @@ class TindakanModel extends Tindakan {
   factory TindakanModel.fromJson(Map<String, dynamic> json) {
     return TindakanModel(
       id: json['id'] as int,
-      tindakanId: json['tindakan_id']?.toString() ?? '',
       kode: json['kode'] as String? ?? '',
-      tindakanDesc:
+      deskripsi:
+          json['deskripsi'] as String? ??
           json['tindakan_desc'] as String? ??
           json['nama_tindakan'] as String? ??
           '',
@@ -40,13 +39,7 @@ class TindakanModel extends Tindakan {
 
   /// Convert to JSON map.
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'tindakan_id': tindakanId,
-      'kode': kode,
-      'tindakan_desc': tindakanDesc,
-      'tarif': tarif,
-    };
+    return {'id': id, 'kode': kode, 'deskripsi': deskripsi, 'tarif': tarif};
   }
 }
 
@@ -62,7 +55,15 @@ class TindakanPivotModel extends TindakanPivot {
     super.kunjunganKe,
     super.isFree = false,
     super.tanggalLayanan,
+    this.dokterId,
+    this.poliId,
   });
+
+  /// Doctor ID from pivot
+  final int? dokterId;
+
+  /// Poli ID from pivot
+  final int? poliId;
 
   factory TindakanPivotModel.fromJson(Map<String, dynamic> json) {
     return TindakanPivotModel(
@@ -77,6 +78,8 @@ class TindakanPivotModel extends TindakanPivot {
       tanggalLayanan: json['tanggal_layanan'] != null
           ? DateTime.tryParse(json['tanggal_layanan'] as String)
           : null,
+      dokterId: json['dokter_id'] as int?,
+      poliId: json['poli_id'] as int?,
     );
   }
 
@@ -91,6 +94,8 @@ class TindakanPivotModel extends TindakanPivot {
       'is_free': isFree ? 1 : 0,
       if (tanggalLayanan != null)
         'tanggal_layanan': tanggalLayanan!.toIso8601String().split('T').first,
+      if (dokterId != null) 'dokter_id': dokterId,
+      if (poliId != null) 'poli_id': poliId,
     };
   }
 }

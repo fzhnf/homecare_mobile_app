@@ -18,7 +18,11 @@ class IcdModel extends Icd {
     return IcdModel(
       id: json['id'] as int,
       kode: json['kode'] as String? ?? '',
-      nama: json['nama'] as String? ?? json['nama_penyakit'] as String? ?? '',
+      nama:
+          json['deskripsi'] as String? ??
+          json['nama'] as String? ??
+          json['nama_penyakit'] as String? ??
+          '',
       katIcd: json['kat_icd'] as String?,
       isActive: json['is_active'] == true || json['is_active'] == 1,
       pivot: json['pivot'] != null
