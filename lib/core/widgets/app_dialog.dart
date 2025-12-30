@@ -66,7 +66,9 @@ class AppDialog extends StatelessWidget {
         ),
         AppButton(
           onPressed: () => Navigator.of(context).pop(true),
-          variant: isDestructive ? ButtonVariant.destructive : ButtonVariant.primary,
+          variant: isDestructive
+              ? ButtonVariant.destructive
+              : ButtonVariant.primary,
           child: Text(confirmText),
         ),
       ],
@@ -78,9 +80,7 @@ class AppDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: AppColors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.borderRadiusXxl,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderRadiusXxl),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 400),
         child: Padding(
@@ -106,7 +106,7 @@ class AppDialog extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.muted.withValues(alpha:0.5),
+                          color: AppColors.muted.withValues(alpha: 0.5),
                           borderRadius: AppRadius.borderRadiusSm,
                         ),
                         child: const Icon(
@@ -136,10 +136,12 @@ class AppDialog extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: actions!
-                      .map((action) => Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: action,
-                          ))
+                      .map(
+                        (action) => Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: action,
+                        ),
+                      )
                       .toList(),
                 ),
               ],

@@ -47,7 +47,9 @@ class CacheFailure extends Failure {
 
 /// Authentication failure (unauthorized, session expired).
 class AuthFailure extends Failure {
-  const AuthFailure({super.message = 'Sesi telah berakhir, silakan login kembali'});
+  const AuthFailure({
+    super.message = 'Sesi telah berakhir, silakan login kembali',
+  });
 }
 
 /// Not found failure.
@@ -57,10 +59,7 @@ class NotFoundFailure extends Failure {
 
 /// Validation failure (form validation errors).
 class ValidationFailure extends Failure {
-  const ValidationFailure({
-    super.message,
-    this.fieldErrors,
-  });
+  const ValidationFailure({super.message, this.fieldErrors});
 
   final Map<String, String>? fieldErrors;
 
@@ -70,5 +69,7 @@ class ValidationFailure extends Failure {
 
 /// Unknown/unexpected failure.
 class UnknownFailure extends Failure {
-  const UnknownFailure({super.message = 'Terjadi kesalahan yang tidak diketahui'});
+  const UnknownFailure({
+    super.message = 'Terjadi kesalahan yang tidak diketahui',
+  });
 }

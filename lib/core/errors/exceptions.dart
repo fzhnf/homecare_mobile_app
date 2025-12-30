@@ -44,10 +44,7 @@ class NotFoundException extends AppException {
 
 /// Exception thrown when validation fails.
 class ValidationException extends AppException {
-  const ValidationException({
-    super.message,
-    this.fieldErrors,
-  });
+  const ValidationException({super.message, this.fieldErrors});
 
   final Map<String, String>? fieldErrors;
 }

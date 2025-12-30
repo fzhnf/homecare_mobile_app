@@ -41,7 +41,7 @@ class _LoginPageState extends State<LoginPage> {
 
     try {
       final apiClient = context.read<ApiClient>();
-      
+
       final response = await apiClient.post(
         '/login',
         data: {
@@ -53,7 +53,7 @@ class _LoginPageState extends State<LoginPage> {
       // Extract token from response
       final data = response.data as Map<String, dynamic>;
       final token = data['token'] as String?;
-      
+
       if (token != null) {
         await apiClient.saveToken(token);
         if (mounted) {
@@ -89,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
                   // Logo / Header
                   _buildHeader(),
                   const SizedBox(height: 40),
-                  
+
                   // Login Form
                   _buildLoginForm(),
                 ],
@@ -119,20 +119,16 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
         const SizedBox(height: 24),
-        
+
         // App Title
         Text(
           'HomeCare',
-          style: AppTypography.h1.copyWith(
-            color: AppColors.primary,
-          ),
+          style: AppTypography.h1.copyWith(color: AppColors.primary),
         ),
         const SizedBox(height: 4),
         Text(
           'RS Pertamina Balikpapan',
-          style: AppTypography.body.copyWith(
-            color: AppColors.mutedForeground,
-          ),
+          style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
         ),
       ],
     );
@@ -148,9 +144,7 @@ class _LoginPageState extends State<LoginPage> {
           children: [
             Text(
               'Masuk ke Akun Anda',
-              style: AppTypography.h3.copyWith(
-                color: AppColors.foreground,
-              ),
+              style: AppTypography.h3.copyWith(color: AppColors.foreground),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -162,16 +156,16 @@ class _LoginPageState extends State<LoginPage> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
-            
+
             // Error message
             if (_errorMessage != null) ...[
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.destructive.withValues(alpha:0.1),
+                  color: AppColors.destructive.withValues(alpha: 0.1),
                   borderRadius: AppRadius.borderRadiusLg,
                   border: Border.all(
-                    color: AppColors.destructive.withValues(alpha:0.3),
+                    color: AppColors.destructive.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -195,7 +189,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 16),
             ],
-            
+
             // Email field
             AppInput(
               controller: _emailController,
@@ -215,7 +209,7 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
             const SizedBox(height: 16),
-            
+
             // Password field
             AppInput(
               controller: _passwordController,
@@ -242,7 +236,7 @@ class _LoginPageState extends State<LoginPage> {
               },
             ),
             const SizedBox(height: 24),
-            
+
             // Login button
             AppButton(
               onPressed: _isLoading ? null : _handleLogin,

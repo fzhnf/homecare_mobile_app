@@ -26,27 +26,40 @@ class ApiEndpoints {
   // ========================================
   static const String registrasi = '/registrasi';
   static String registrasiDetail(int id) => '/registrasi/$id';
-  
+
   // Nested resources under registrasi
   static String registrasiAnamnesa(int regId) => '/registrasi/$regId/anamnesa';
-  static String registrasiAnamnesaCreate(int regId) => '/registrasi/$regId/anamnesa/create';
-  
+  static String registrasiAnamnesaCreate(int regId) =>
+      '/registrasi/$regId/anamnesa/create';
+
   static String registrasiIcd(int regId) => '/registrasi/$regId/icd';
-  static String registrasiIcdCreate(int regId) => '/registrasi/$regId/icd/create';
-  static String registrasiIcdEdit(int regId, int icdId) => '/registrasi/$regId/icd/$icdId/edit';
-  static String registrasiIcdUpdate(int regId, int icdId) => '/registrasi/$regId/icd/$icdId';
-  static String registrasiIcdDelete(int regId, int icdId) => '/registrasi/$regId/icd/$icdId';
-  
+  static String registrasiIcdCreate(int regId) =>
+      '/registrasi/$regId/icd/create';
+  static String registrasiIcdEdit(int regId, int icdId) =>
+      '/registrasi/$regId/icd/$icdId/edit';
+  static String registrasiIcdUpdate(int regId, int icdId) =>
+      '/registrasi/$regId/icd/$icdId';
+  static String registrasiIcdDelete(int regId, int icdId) =>
+      '/registrasi/$regId/icd/$icdId';
+
   static String registrasiTindakan(int regId) => '/registrasi/$regId/tindakan';
-  static String registrasiTindakanCreate(int regId) => '/registrasi/$regId/tindakan/create';
-  static String registrasiTindakanEdit(int regId, int tindakanId) => '/registrasi/$regId/tindakan/$tindakanId/edit';
-  static String registrasiTindakanUpdate(int regId, int tindakanId) => '/registrasi/$regId/tindakan/$tindakanId';
-  static String registrasiTindakanDelete(int regId, int tindakanId) => '/registrasi/$regId/tindakan/$tindakanId';
-  
-  static String registrasiTagihanCreate(int regId) => '/registrasi/$regId/tagihan/create';
-  static String registrasiTagihanStore(int regId) => '/registrasi/$regId/tagihan';
-  static String registrasiTagihanGenerate(int regId) => '/registrasi/$regId/tagihan/generate';
-  static String registrasiVerifyBilling(int regId) => '/registrasi/$regId/verify-billing';
+  static String registrasiTindakanCreate(int regId) =>
+      '/registrasi/$regId/tindakan/create';
+  static String registrasiTindakanEdit(int regId, int tindakanId) =>
+      '/registrasi/$regId/tindakan/$tindakanId/edit';
+  static String registrasiTindakanUpdate(int regId, int tindakanId) =>
+      '/registrasi/$regId/tindakan/$tindakanId';
+  static String registrasiTindakanDelete(int regId, int tindakanId) =>
+      '/registrasi/$regId/tindakan/$tindakanId';
+
+  static String registrasiTagihanCreate(int regId) =>
+      '/registrasi/$regId/tagihan/create';
+  static String registrasiTagihanStore(int regId) =>
+      '/registrasi/$regId/tagihan';
+  static String registrasiTagihanGenerate(int regId) =>
+      '/registrasi/$regId/tagihan/generate';
+  static String registrasiVerifyBilling(int regId) =>
+      '/registrasi/$regId/verify-billing';
 
   // ========================================
   // Anamnesa (standalone)

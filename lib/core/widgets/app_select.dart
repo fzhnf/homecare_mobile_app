@@ -62,7 +62,9 @@ class AppSelect<T> extends StatelessWidget {
             color: AppColors.card,
             borderRadius: AppRadius.borderRadiusLg,
             border: Border.all(
-              color: errorText != null ? AppColors.destructive : AppColors.border,
+              color: errorText != null
+                  ? AppColors.destructive
+                  : AppColors.border,
               width: 1,
             ),
           ),
@@ -93,7 +95,11 @@ class AppSelect<T> extends StatelessWidget {
                   child: Row(
                     children: [
                       if (item.icon != null) ...[
-                        Icon(item.icon, size: 18, color: AppColors.mutedForeground),
+                        Icon(
+                          item.icon,
+                          size: 18,
+                          color: AppColors.mutedForeground,
+                        ),
                         const SizedBox(width: 8),
                       ],
                       Expanded(
@@ -190,7 +196,7 @@ class FilterChipGroup<T> extends StatelessWidget {
                 }
                 onChanged(newSelection);
               },
-              selectedColor: AppColors.primary.withValues(alpha:0.15),
+              selectedColor: AppColors.primary.withValues(alpha: 0.15),
               checkmarkColor: AppColors.primary,
               labelStyle: AppTypography.bodySmall.copyWith(
                 color: isSelected ? AppColors.primary : AppColors.foreground,

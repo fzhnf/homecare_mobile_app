@@ -17,7 +17,7 @@ class AppTypography {
   // ========================================
   // Heading Styles
   // ========================================
-  
+
   /// Large page titles (30px, bold, tight tracking)
   static TextStyle get h1 => const TextStyle(
     fontFamily: fontFamily,
@@ -54,7 +54,7 @@ class AppTypography {
   // ========================================
   // Body Styles
   // ========================================
-  
+
   /// Standard body text (14px, regular)
   static TextStyle get body => const TextStyle(
     fontFamily: fontFamily,
@@ -90,7 +90,7 @@ class AppTypography {
   // ========================================
   // Special Styles
   // ========================================
-  
+
   /// Captions and labels (11px, medium, wide tracking)
   static TextStyle get caption => const TextStyle(
     fontFamily: fontFamily,
@@ -135,7 +135,7 @@ class AppTypography {
   // ========================================
   // Stats Display
   // ========================================
-  
+
   /// Large stat numbers (24px, bold)
   static TextStyle get statValue => const TextStyle(
     fontFamily: fontFamily,

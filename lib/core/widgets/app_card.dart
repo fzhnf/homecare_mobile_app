@@ -69,10 +69,7 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.card,
         borderRadius: AppRadius.borderRadiusXxl,
-        border: Border.all(
-          color: borderColor ?? AppColors.border,
-          width: 1,
-        ),
+        border: Border.all(color: borderColor ?? AppColors.border, width: 1),
         boxShadow: elevation > 0 ? AppShadows.sm : null,
       ),
       child: Column(
@@ -80,13 +77,14 @@ class AppCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (header != null) header!,
-          if (header == null && (title != null || titleWidget != null || description != null || descriptionWidget != null))
+          if (header == null &&
+              (title != null ||
+                  titleWidget != null ||
+                  description != null ||
+                  descriptionWidget != null))
             _buildHeader(),
           if (content != null) content!,
-          if (footer != null) ...[
-            const SizedBox(height: 16),
-            footer!,
-          ],
+          if (footer != null) ...[const SizedBox(height: 16), footer!],
         ],
       ),
     );
@@ -197,20 +195,26 @@ class StatsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isColoredCard = backgroundColor != null;
-    final textColor = foregroundColor ?? 
+    final textColor =
+        foregroundColor ??
         (isColoredCard ? Colors.white : AppColors.foreground);
-    final mutedTextColor = foregroundColor?.withValues(alpha:0.8) ?? 
-        (isColoredCard ? Colors.white.withValues(alpha:0.8) : AppColors.mutedForeground);
+    final mutedTextColor =
+        foregroundColor?.withValues(alpha: 0.8) ??
+        (isColoredCard
+            ? Colors.white.withValues(alpha: 0.8)
+            : AppColors.mutedForeground);
 
     Widget cardContent = Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.card,
         borderRadius: AppRadius.borderRadiusXxl,
-        border: isColoredCard ? null : Border.all(
-          color: accentColor?.withValues(alpha:0.3) ?? AppColors.border,
-          width: 1,
-        ),
+        border: isColoredCard
+            ? null
+            : Border.all(
+                color: accentColor?.withValues(alpha: 0.3) ?? AppColors.border,
+                width: 1,
+              ),
         boxShadow: isColoredCard ? AppShadows.lg : AppShadows.sm,
       ),
       child: Stack(
@@ -222,26 +226,20 @@ class StatsCard extends StatelessWidget {
               // Label
               Text(
                 label,
-                style: AppTypography.statLabel.copyWith(
-                  color: mutedTextColor,
-                ),
+                style: AppTypography.statLabel.copyWith(color: mutedTextColor),
               ),
               const SizedBox(height: 4),
               // Value
               Text(
                 value,
-                style: AppTypography.statValue.copyWith(
-                  color: textColor,
-                ),
+                style: AppTypography.statValue.copyWith(color: textColor),
               ),
               // Subtitle
               if (subtitle != null) ...[
                 const SizedBox(height: 2),
                 Text(
                   subtitle!,
-                  style: AppTypography.tiny.copyWith(
-                    color: mutedTextColor,
-                  ),
+                  style: AppTypography.tiny.copyWith(color: mutedTextColor),
                 ),
               ],
             ],
@@ -254,17 +252,22 @@ class StatsCard extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: iconBackgroundColor ?? 
-                      (isColoredCard 
-                          ? Colors.white.withValues(alpha:0.2) 
-                          : accentColor?.withValues(alpha:0.1) ?? AppColors.muted),
+                  color:
+                      iconBackgroundColor ??
+                      (isColoredCard
+                          ? Colors.white.withValues(alpha: 0.2)
+                          : accentColor?.withValues(alpha: 0.1) ??
+                                AppColors.muted),
                   borderRadius: AppRadius.borderRadiusLg,
                 ),
                 child: Icon(
                   icon,
                   size: 20,
-                  color: iconColor ?? 
-                      (isColoredCard ? Colors.white : accentColor ?? AppColors.primary),
+                  color:
+                      iconColor ??
+                      (isColoredCard
+                          ? Colors.white
+                          : accentColor ?? AppColors.primary),
                 ),
               ),
             ),
@@ -278,7 +281,7 @@ class StatsCard extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 64,
-                  color: Colors.white.withValues(alpha:0.1),
+                  color: Colors.white.withValues(alpha: 0.1),
                 ),
               ),
             ),
@@ -297,10 +300,7 @@ class StatsCard extends StatelessWidget {
               left: 0,
               right: 0,
               bottom: 0,
-              child: Container(
-                height: 4,
-                color: accentColor,
-              ),
+              child: Container(height: 4, color: accentColor),
             ),
           ],
         ),
@@ -362,7 +362,7 @@ class ActionCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha:0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: AppRadius.borderRadiusXl,
                 ),
                 child: Icon(icon, size: 24, color: Colors.white),
@@ -380,7 +380,7 @@ class ActionCard extends StatelessWidget {
                     Text(
                       subtitle,
                       style: AppTypography.bodySmall.copyWith(
-                        color: Colors.white.withValues(alpha:0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
                   ],

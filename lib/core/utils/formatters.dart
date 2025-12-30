@@ -51,10 +51,10 @@ class Formatters {
   /// Get relative time string (e.g., "2 jam yang lalu").
   static String formatRelativeTime(DateTime? date) {
     if (date == null) return '-';
-    
+
     final now = DateTime.now();
     final difference = now.difference(date);
-    
+
     if (difference.inDays > 30) {
       return formatDate(date);
     } else if (difference.inDays > 0) {
@@ -143,7 +143,7 @@ class Formatters {
     // Remove non-digits
     final digits = phone.replaceAll(RegExp(r'\D'), '');
     if (digits.length < 10) return phone;
-    
+
     // Format as groups of 4
     final buffer = StringBuffer();
     for (var i = 0; i < digits.length; i++) {

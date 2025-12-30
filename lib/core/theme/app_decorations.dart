@@ -59,11 +59,7 @@ class AppShadows {
 
   /// Medium shadow (matching web shadow-md)
   static List<BoxShadow> get md => const [
-    BoxShadow(
-      color: Color(0x1A000000),
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
+    BoxShadow(color: Color(0x1A000000), blurRadius: 3, offset: Offset(0, 1)),
     BoxShadow(
       color: Color(0x1A000000),
       blurRadius: 4,
@@ -74,11 +70,7 @@ class AppShadows {
 
   /// Large shadow (matching web shadow-lg)
   static List<BoxShadow> get lg => const [
-    BoxShadow(
-      color: Color(0x1A000000),
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
+    BoxShadow(color: Color(0x1A000000), blurRadius: 3, offset: Offset(0, 1)),
     BoxShadow(
       color: Color(0x1A000000),
       blurRadius: 6,
@@ -89,11 +81,7 @@ class AppShadows {
 
   /// Extra large shadow (matching web shadow-xl)
   static List<BoxShadow> get xl => const [
-    BoxShadow(
-      color: Color(0x1A000000),
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
+    BoxShadow(color: Color(0x1A000000), blurRadius: 3, offset: Offset(0, 1)),
     BoxShadow(
       color: Color(0x1A000000),
       blurRadius: 10,
@@ -111,7 +99,7 @@ class AppShadows {
 
   /// Colored shadow for hover effects (e.g., blue button)
   static BoxShadow coloredShadow(Color color) => BoxShadow(
-    color: color.withValues(alpha:0.3),
+    color: color.withValues(alpha: 0.3),
     blurRadius: 12,
     offset: const Offset(0, 4),
   );
@@ -121,20 +109,20 @@ class AppShadows {
 class AppSpacing {
   AppSpacing._();
 
-  static const double xs = 4.0;   // 0.25rem
-  static const double sm = 8.0;   // 0.5rem
-  static const double md = 12.0;  // 0.75rem
-  static const double lg = 16.0;  // 1rem
-  static const double xl = 20.0;  // 1.25rem
+  static const double xs = 4.0; // 0.25rem
+  static const double sm = 8.0; // 0.5rem
+  static const double md = 12.0; // 0.75rem
+  static const double lg = 16.0; // 1rem
+  static const double xl = 20.0; // 1.25rem
   static const double xxl = 24.0; // 1.5rem
   static const double xxxl = 32.0; // 2rem
 
   /// Standard page padding
   static const EdgeInsets pagePadding = EdgeInsets.all(lg);
-  
+
   /// Card content padding (matching web gap-6 = 24px)
   static const EdgeInsets cardPadding = EdgeInsets.all(xxl);
-  
+
   /// Compact card padding
   static const EdgeInsets cardPaddingCompact = EdgeInsets.all(lg);
 }

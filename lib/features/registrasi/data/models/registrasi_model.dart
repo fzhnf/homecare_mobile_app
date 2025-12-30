@@ -1,0 +1,92 @@
+import '../../domain/entities/registrasi.dart';
+import '../../../pasien/data/models/pasien_model.dart';
+import '../../../anamnesa/data/models/anamnesa_model.dart';
+import '../../../icd/data/models/icd_model.dart';
+import '../../../tindakan/data/models/tindakan_model.dart';
+
+/// Registrasi model with JSON serialization.
+class RegistrasiModel extends Registrasi {
+  const RegistrasiModel({
+    required super.id,
+    required super.noReg,
+    required super.pasienId,
+    required super.tglJamReg,
+    required super.jenisKunjungan,
+    super.tipePasien,
+    super.penanggungNama,
+    super.penanggungNoPegawai,
+    super.penanggungAlamat,
+    super.penanggungTelepon,
+    super.penanggungId,
+    super.eselon,
+    required super.status,
+    super.filePersetujuan,
+    super.pasien,
+    super.anamnesa,
+    super.icdList,
+    super.tindakanList,
+    super.tagihan,
+    super.createdAt,
+    super.updatedAt,
+  });
+
+  /// Create from JSON map.
+  factory RegistrasiModel.fromJson(Map<String, dynamic> json) {
+    return RegistrasiModel(
+      id: json['id'] as int,
+      noReg: json['no_reg'] as String? ?? '',
+      pasienId: json['pasien_id'] as int,
+      tglJamReg:
+          DateTime.tryParse(json['tgl_jam_reg'] as String? ?? '') ??
+          DateTime.now(),
+      jenisKunjungan: json['jenis_kunjungan'] as String? ?? '',
+      tipePasien: json['tipe_pasien'] as String?,
+      penanggungNama: json['penanggung_nama'] as String?,
+      penanggungNoPegawai: json['penanggung_no_pegawai'] as String?,
+      penanggungAlamat: json['penanggung_alamat'] as String?,
+      penanggungTelepon: json['penanggung_telepon'] as String?,
+      penanggungId: json['penanggung_id'] as String?,
+      eselon: json['eselon'] as String?,
+      status: RegistrasiStatus.fromString(json['status'] as String?),
+      filePersetujuan: json['file_persetujuan'] as String?,
+      pasien: json['pasien'] != null
+          ? PasienModel.fromJson(json['pasien'] as Map<String, dynamic>)
+          : null,
+      anamnesa: json['anamnesa'] != null
+          ? AnamnesaModel.fromJson(json['anamnesa'] as Map<String, dynamic>)
+          : null,
+      icdList: json['icds'] != null
+          ? (json['icds'] as List<dynamic>)
+                .map((e) => IcdModel.fromJson(e as Map<String, dynamic>))
+                .toList()
+          : null,
+      tindakanList: json['tindakans'] != null
+          ? (json['tindakans'] as List<dynamic>)
+                .map((e) => TindakanModel.fromJson(e as Map<String, dynamic>))
+                .toList()
+          : null,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.tryParse(json['updated_at'] as String)
+          : null,
+    );
+  }
+
+  /// Convert to JSON map for create/update.
+  Map<String, dynamic> toJson() {
+    return {
+      'pasien_id': pasienId,
+      'jenis_kunjungan': jenisKunjungan,
+      if (tipePasien != null) 'tipe_pasien': tipePasien,
+      if (penanggungNama != null) 'penanggung_nama': penanggungNama,
+      if (penanggungNoPegawai != null)
+        'penanggung_no_pegawai': penanggungNoPegawai,
+      if (penanggungAlamat != null) 'penanggung_alamat': penanggungAlamat,
+      if (penanggungTelepon != null) 'penanggung_telepon': penanggungTelepon,
+      if (penanggungId != null) 'penanggung_id': penanggungId,
+      if (eselon != null) 'eselon': eselon,
+    };
+  }
+}

@@ -11,16 +11,18 @@ class ApiClient {
     String? baseUrl,
     bool enableLogging = false,
   }) : _prefs = prefs {
-    _dio = Dio(BaseOptions(
-      baseUrl: baseUrl ?? _defaultBaseUrl,
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
-      sendTimeout: const Duration(seconds: 30),
-      headers: {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      },
-    ));
+    _dio = Dio(
+      BaseOptions(
+        baseUrl: baseUrl ?? _defaultBaseUrl,
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 30),
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+      ),
+    );
 
     // Add interceptors
     _dio.interceptors.add(AuthInterceptor(_prefs));
@@ -34,7 +36,7 @@ class ApiClient {
   final SharedPreferences _prefs;
 
   // TODO: Update this to your actual API URL
-  static const String _defaultBaseUrl = 'http://localhost:8000/api/v1';
+  static const String _defaultBaseUrl = 'http://10.0.2.2:8000/api/v1';
 
   /// Get the Dio instance for advanced usage.
   Dio get dio => _dio;
@@ -134,9 +136,7 @@ class ApiClient {
       data: formData,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
-      options: Options(
-        contentType: 'multipart/form-data',
-      ),
+      options: Options(contentType: 'multipart/form-data'),
     );
   }
 

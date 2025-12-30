@@ -4,12 +4,7 @@ import '../theme/app_decorations.dart';
 
 /// A skeleton loading placeholder matching shadcn/ui Skeleton.
 class AppSkeleton extends StatefulWidget {
-  const AppSkeleton({
-    super.key,
-    this.width,
-    this.height,
-    this.borderRadius,
-  });
+  const AppSkeleton({super.key, this.width, this.height, this.borderRadius});
 
   /// Width of skeleton. Defaults to full width.
   final double? width;
@@ -36,9 +31,10 @@ class _AppSkeletonState extends State<AppSkeleton>
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     )..repeat();
-    _animation = Tween<double>(begin: -1.0, end: 2.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _animation = Tween<double>(
+      begin: -1.0,
+      end: 2.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -80,11 +76,7 @@ class _AppSkeletonState extends State<AppSkeleton>
 
 /// Skeleton for text content.
 class TextSkeleton extends StatelessWidget {
-  const TextSkeleton({
-    super.key,
-    this.lines = 1,
-    this.lastLineWidth = 0.6,
-  });
+  const TextSkeleton({super.key, this.lines = 1, this.lastLineWidth = 0.6});
 
   final int lines;
   final double lastLineWidth;
@@ -186,10 +178,7 @@ class ListItemSkeleton extends StatelessWidget {
 
 /// Skeleton for a table row.
 class TableRowSkeleton extends StatelessWidget {
-  const TableRowSkeleton({
-    super.key,
-    this.columns = 5,
-  });
+  const TableRowSkeleton({super.key, this.columns = 5});
 
   final int columns;
 
@@ -202,10 +191,7 @@ class TableRowSkeleton extends StatelessWidget {
           return Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: AppSkeleton(
-                width: index == 0 ? 80 : 60,
-                height: 14,
-              ),
+              child: AppSkeleton(width: index == 0 ? 80 : 60, height: 14),
             ),
           );
         }),
