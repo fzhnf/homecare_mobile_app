@@ -200,6 +200,7 @@ class AnamnesaModel extends Anamnesa {
       if (rencHmbtnMobil != null) 'renc_hmbtn_mobil': rencHmbtnMobil,
       if (rencLayananMedis != null) 'renc_layanan_medis': rencLayananMedis,
       if (rencTergntOrg != null) 'renc_tergnt_org': rencTergntOrg,
+      if (tanggal != null) 'tanggal': tanggal!.toIso8601String(),
     };
   }
 }
