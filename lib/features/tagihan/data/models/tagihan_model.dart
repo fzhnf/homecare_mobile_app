@@ -34,14 +34,23 @@ class TagihanModel extends Tagihan {
       tanggalInvoice:
           DateTime.tryParse(json['tanggal_invoice'] as String? ?? '') ??
           DateTime.now(),
-      totalBiaya: (json['total_biaya'] as num?)?.toDouble() ?? 0.0,
-      deposit: (json['deposit'] as num?)?.toDouble() ?? 0.0,
-      biayaYangHarusDibayar:
-          (json['biaya_yang_harus_dibayar'] as num?)?.toDouble() ?? 0.0,
+      // Handle String or num for financial fields
+      totalBiaya: json['total_biaya'] is String
+          ? double.tryParse(json['total_biaya'] as String) ?? 0.0
+          : (json['total_biaya'] as num?)?.toDouble() ?? 0.0,
+      deposit: json['deposit'] is String
+          ? double.tryParse(json['deposit'] as String) ?? 0.0
+          : (json['deposit'] as num?)?.toDouble() ?? 0.0,
+      biayaYangHarusDibayar: json['biaya_yang_harus_dibayar'] is String
+          ? double.tryParse(json['biaya_yang_harus_dibayar'] as String) ?? 0.0
+          : (json['biaya_yang_harus_dibayar'] as num?)?.toDouble() ?? 0.0,
       statusPembayaran: StatusPembayaran.fromString(
         json['status_pembayaran'] as String?,
       ),
-      dicetakOleh: json['dicetak_oleh'] as int?,
+      // Handle String or Int for dicetak_oleh
+      dicetakOleh: json['dicetak_oleh'] is String
+          ? int.tryParse(json['dicetak_oleh'] as String)
+          : json['dicetak_oleh'] as int?,
       tanggalCetak: json['tanggal_cetak'] != null
           ? DateTime.tryParse(json['tanggal_cetak'] as String)
           : null,
@@ -102,23 +111,38 @@ class TagihanItemModel extends TagihanItem {
     super.urutan,
   });
 
+  /// Helper to parse values that may be String or num
+  static double? _parseDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
   factory TagihanItemModel.fromJson(Map<String, dynamic> json) {
     return TagihanItemModel(
       id: json['id'] as int,
-      tagihanId: json['tagihan_id'] as int,
+      tagihanId: _parseInt(json['tagihan_id']) ?? 0,
       // Support both 'deskripsi' (PHP field name) and 'nama' (legacy)
       deskripsi: json['deskripsi'] as String? ?? json['nama'] as String? ?? '',
-      jumlah: json['jumlah'] as int? ?? 1,
-      hargaSatuan: (json['harga_satuan'] as num?)?.toDouble() ?? 0.0,
-      diskon: (json['diskon'] as num?)?.toDouble() ?? 0.0,
-      subtotal: (json['subtotal'] as num?)?.toDouble() ?? 0.0,
+      jumlah: _parseInt(json['jumlah']) ?? 1,
+      hargaSatuan: _parseDouble(json['harga_satuan']) ?? 0.0,
+      diskon: _parseDouble(json['diskon']) ?? 0.0,
+      subtotal: _parseDouble(json['subtotal']) ?? 0.0,
       // Additional fields from PHP model
-      kategoriLayananId: json['kategori_layanan_id'] as int?,
+      kategoriLayananId: _parseInt(json['kategori_layanan_id']),
       kodeLayanan: json['kode_layanan'] as String?,
       tanggalLayanan: json['tanggal_layanan'] != null
           ? DateTime.tryParse(json['tanggal_layanan'] as String)
           : null,
-      urutan: json['urutan'] as int?,
+      urutan: _parseInt(json['urutan']),
     );
   }
 

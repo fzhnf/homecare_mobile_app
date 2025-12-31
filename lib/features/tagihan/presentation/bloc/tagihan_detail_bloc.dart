@@ -46,9 +46,9 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
       final response = await apiClient.get(
         ApiEndpoints.tagihanDetail(event.tagihanId),
       );
-      final tagihan = TagihanModel.fromJson(
-        response.data as Map<String, dynamic>,
-      );
+      final responseData = response.data as Map<String, dynamic>;
+      final tagihanData = responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
+      final tagihan = TagihanModel.fromJson(tagihanData);
 
       emit(PaymentMarkedState(tagihan: tagihan));
     } catch (e) {
@@ -83,9 +83,10 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
   Future<void> _fetchDetail(Emitter<TagihanDetailState> emit, int id) async {
     try {
       final response = await apiClient.get(ApiEndpoints.tagihanDetail(id));
-      final tagihan = TagihanModel.fromJson(
-        response.data as Map<String, dynamic>,
-      );
+      final responseData = response.data as Map<String, dynamic>;
+      // The API nests tagihan data under 'tagihan' key
+      final tagihanData = responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
+      final tagihan = TagihanModel.fromJson(tagihanData);
       emit(TagihanDetailLoaded(tagihan: tagihan));
     } catch (e) {
       final message = e.toString().replaceAll('Exception: ', '');

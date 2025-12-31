@@ -91,8 +91,10 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
         queryParameters: queryParams,
       );
 
-      final data = response.data as Map<String, dynamic>;
-      final items = (data['data'] as List<dynamic>)
+      final responseData = response.data as Map<String, dynamic>;
+      // The API nests pagination data under 'tagihan' key
+      final data = responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
+      final items = (data['data'] as List<dynamic>? ?? [])
           .map((e) => TagihanModel.fromJson(e as Map<String, dynamic>))
           .toList();
 

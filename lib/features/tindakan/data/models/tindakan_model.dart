@@ -13,6 +13,14 @@ class TindakanModel extends Tindakan {
     super.updatedAt,
   });
 
+  /// Helper to parse double values that may be String or num
+  static double? _parseDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
+
   /// Create from JSON map.
   factory TindakanModel.fromJson(Map<String, dynamic> json) {
     return TindakanModel(
@@ -23,7 +31,7 @@ class TindakanModel extends Tindakan {
           json['tindakan_desc'] as String? ??
           json['nama_tindakan'] as String? ??
           '',
-      tarif: (json['tarif'] as num?)?.toDouble() ?? 0.0,
+      tarif: _parseDouble(json['tarif']) ?? 0.0,
       isActive: json['is_active'] == true || json['is_active'] == 1,
       pivot: json['pivot'] != null
           ? TindakanPivotModel.fromJson(json['pivot'] as Map<String, dynamic>)
@@ -65,21 +73,36 @@ class TindakanPivotModel extends TindakanPivot {
   /// Poli ID from pivot
   final int? poliId;
 
+  /// Helper to parse values that may be String or num
+  static double? _parseDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
   factory TindakanPivotModel.fromJson(Map<String, dynamic> json) {
     return TindakanPivotModel(
-      jumlah: json['jumlah'] as int? ?? 1,
-      hargaSatuan: (json['harga_satuan'] as num?)?.toDouble() ?? 0.0,
-      diskon: (json['diskon'] as num?)?.toDouble() ?? 0.0,
-      subtotal: (json['subtotal'] as num?)?.toDouble(),
+      jumlah: _parseInt(json['jumlah']) ?? 1,
+      hargaSatuan: _parseDouble(json['harga_satuan']) ?? 0.0,
+      diskon: _parseDouble(json['diskon']) ?? 0.0,
+      subtotal: _parseDouble(json['subtotal']),
       petugasNama: json['petugas_nama'] as String? ?? '',
       keterangan: json['keterangan'] as String?,
-      kunjunganKe: json['kunjungan_ke'] as int?,
+      kunjunganKe: _parseInt(json['kunjungan_ke']),
       isFree: json['is_free'] == true || json['is_free'] == 1,
       tanggalLayanan: json['tanggal_layanan'] != null
           ? DateTime.tryParse(json['tanggal_layanan'] as String)
           : null,
-      dokterId: json['dokter_id'] as int?,
-      poliId: json['poli_id'] as int?,
+      dokterId: _parseInt(json['dokter_id']),
+      poliId: _parseInt(json['poli_id']),
     );
   }
 

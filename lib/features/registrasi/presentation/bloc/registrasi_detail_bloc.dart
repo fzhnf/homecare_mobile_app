@@ -51,9 +51,9 @@ class RegistrasiDetailBloc extends Bloc<RegistrasiDetailEvent, RegistrasiDetailS
         final detailResponse = await apiClient.get(
           ApiEndpoints.registrasiDetail(event.registrasiId),
         );
-        final registrasi = RegistrasiModel.fromJson(
-          detailResponse.data as Map<String, dynamic>,
-        );
+        final detailData = detailResponse.data as Map<String, dynamic>;
+        final registrasiData = detailData['registrasi'] as Map<String, dynamic>? ?? detailData;
+        final registrasi = RegistrasiModel.fromJson(registrasiData);
 
         emit(TagihanGeneratedState(
           registrasi: registrasi,
@@ -71,9 +71,10 @@ class RegistrasiDetailBloc extends Bloc<RegistrasiDetailEvent, RegistrasiDetailS
   Future<void> _fetchDetail(Emitter<RegistrasiDetailState> emit, int id) async {
     try {
       final response = await apiClient.get(ApiEndpoints.registrasiDetail(id));
-      final registrasi = RegistrasiModel.fromJson(
-        response.data as Map<String, dynamic>,
-      );
+      final responseData = response.data as Map<String, dynamic>;
+      // The API nests registrasi data under 'registrasi' key
+      final registrasiData = responseData['registrasi'] as Map<String, dynamic>? ?? responseData;
+      final registrasi = RegistrasiModel.fromJson(registrasiData);
       emit(RegistrasiDetailLoaded(registrasi: registrasi));
     } catch (e) {
       final message = e.toString().replaceAll('Exception: ', '');

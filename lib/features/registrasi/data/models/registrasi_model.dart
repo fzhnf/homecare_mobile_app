@@ -59,13 +59,26 @@ class RegistrasiModel extends Registrasi {
       status: RegistrasiStatus.fromString(json['status'] as String?),
       filePersetujuan: json['file_persetujuan'] as String?,
       asalPasien: json['asal_pasien'] as String?,
-      dokterId: json['dokter_id'] as int?,
-      isCash: json['is_cash'] == true || json['is_cash'] == 1,
-      isPribadi: json['is_pribadi'] == true || json['is_pribadi'] == 1,
+      // Handle potential String or Int for IDs
+      dokterId: json['dokter_id'] is String
+          ? int.tryParse(json['dokter_id'] as String)
+          : json['dokter_id'] as int?,
+      // Handle potential String '1'/'0', int 1/0, or boolean
+      isCash: json['is_cash'] == true ||
+          json['is_cash'] == 1 ||
+          json['is_cash'] == '1',
+      isPribadi: json['is_pribadi'] == true ||
+          json['is_pribadi'] == 1 ||
+          json['is_pribadi'] == '1',
       kodePoli: json['kode_poli'] as String?,
-      noUrut: json['no_urut'] as int?,
+      // Handle potential String or Int for no_urut
+      noUrut: json['no_urut'] is String
+          ? int.tryParse(json['no_urut'] as String)
+          : json['no_urut'] as int?,
       pagiSore: json['pagi_sore'] as String?,
-      pasienBaru: json['pasien_baru'] == true || json['pasien_baru'] == 1,
+      pasienBaru: json['pasien_baru'] == true ||
+          json['pasien_baru'] == 1 ||
+          json['pasien_baru'] == '1',
       // Relationships
       pasien: json['pasien'] != null
           ? PasienModel.fromJson(json['pasien'] as Map<String, dynamic>)

@@ -59,29 +59,44 @@ class AnamnesaModel extends Anamnesa {
     super.updatedAt,
   });
 
+  /// Helper to convert values that may be String, num, or null to String?
+  static String? _toString(dynamic value) {
+    if (value == null) return null;
+    if (value is String) return value;
+    return value.toString();
+  }
+
+  /// Helper to parse int from dynamic (may be String or int)
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
   /// Create from JSON map.
   factory AnamnesaModel.fromJson(Map<String, dynamic> json) {
     return AnamnesaModel(
       id: json['id'] as int,
-      registrasiId: json['registrasi_id'] as int?,
+      registrasiId: _parseInt(json['registrasi_id']),
       keluhan: json['keluhan'] as String?,
       tekananDarah: json['tekanan_darah'] as String?,
-      suhu: json['suhu'] as String?,
-      nadi: json['nadi'] as String?,
-      pernapasan: json['pernapasan'] as String?,
-      beratBadan: json['berat_badan'] as String?,
-      tinggiBadan: json['tinggi_badan'] as String?,
-      imt: json['imt'] as String?,
-      lingkarKepala: json['lingkar_kepala'] as String?,
+      suhu: _toString(json['suhu']),
+      nadi: _toString(json['nadi']),
+      pernapasan: _toString(json['pernapasan']),
+      beratBadan: _toString(json['berat_badan']),
+      tinggiBadan: _toString(json['tinggi_badan']),
+      imt: _toString(json['imt']),
+      lingkarKepala: _toString(json['lingkar_kepala']),
       alatBantu: json['alat_bantu'] as String?,
       prothesa: json['prothesa'] as String?,
       cacatTubuh: json['cacat_tubuh'] as String?,
-      adl: json['adl'] as String?,
-      resikoJatuh: json['resiko_jatuh'] as String?,
+      adl: _toString(json['adl']),
+      resikoJatuh: _toString(json['resiko_jatuh']),
       riwayat: json['riwayat'] as String?,
-      riwayatAlergi: json['riwayat_alergi'] as String?,
-      jalanNafas: json['jalan_nafas'] as String?,
-      polaNafas: json['pola_nafas'] as String?,
+      riwayatAlergi: _toString(json['riwayat_alergi']),
+      jalanNafas: _toString(json['jalan_nafas']),
+      polaNafas: _toString(json['pola_nafas']),
       hipertermia: json['hipertermia'] == true || json['hipertermia'] == 1,
       nyeriKronik: json['nyeri_kronik'] == true || json['nyeri_kronik'] == 1,
       nyeriAkut: json['nyeri_akut'] == true || json['nyeri_akut'] == 1,
@@ -96,31 +111,31 @@ class AnamnesaModel extends Anamnesa {
       rencanaDanTerapi: json['rencana_dan_terapi'] as String?,
       pemeriksaanPenunjang: json['pemeriksaan_penunjang'] as String?,
       // Fall risk assessment
-      caraBerjalan: json['cara_berjalan'] as String?,
-      caraBerjalan2: json['cara_berjalan2'] as String?,
-      menopang: json['menopang'] as String?,
+      caraBerjalan: _toString(json['cara_berjalan']),
+      caraBerjalan2: _toString(json['cara_berjalan2']),
+      menopang: _toString(json['menopang']),
       risiko: json['risiko'] as String?,
       // Nutrition assessment
       nutrisiBb: json['nutrisi_bb'] as String?,
       asupMakan: json['asup_makan'] as String?,
-      strongKids1: json['strong_kids1'] as String?,
-      strongKids2: json['strong_kids2'] as String?,
-      strongKids3: json['strong_kids3'] as String?,
-      strongKids4: json['strong_kids4'] as String?,
+      strongKids1: _toString(json['strong_kids1']),
+      strongKids2: _toString(json['strong_kids2']),
+      strongKids3: _toString(json['strong_kids3']),
+      strongKids4: _toString(json['strong_kids4']),
       // Care plan
       kontrol: json['kontrol'] as String?,
       jenisPerawatan: json['jenis_perawatan'] as String?,
-      edukasi: json['edukasi'] as String?,
+      edukasi: _toString(json['edukasi']),
       edukasiKet: json['edukasi_ket'] as String?,
-      rencUsiaLanjut: json['renc_usia_lanjut'] as String?,
-      rencHmbtnMobil: json['renc_hmbtn_mobil'] as String?,
-      rencLayananMedis: json['renc_layanan_medis'] as String?,
-      rencTergntOrg: json['renc_tergnt_org'] as String?,
+      rencUsiaLanjut: _toString(json['renc_usia_lanjut']),
+      rencHmbtnMobil: _toString(json['renc_hmbtn_mobil']),
+      rencLayananMedis: _toString(json['renc_layanan_medis']),
+      rencTergntOrg: _toString(json['renc_tergnt_org']),
       tanggal: json['tanggal'] != null
           ? DateTime.tryParse(json['tanggal'] as String)
           : null,
-      poliId: json['poli_id'] as int?,
-      dokterId: json['dokter_id'] as int?,
+      poliId: _parseInt(json['poli_id']),
+      dokterId: _parseInt(json['dokter_id']),
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
