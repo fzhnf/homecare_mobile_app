@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:homecare_mobile_app/features/anamnesa/presentation/pages/anamnesa_form_page.dart';
+import 'package:homecare_mobile_app/features/icd/domain/entities/icd.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -13,6 +14,10 @@ import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/registrasi.dart';
 import '../bloc/registrasi_detail_bloc.dart';
 import '../bloc/registrasi_detail_event_state.dart';
+import '../../../icd/presentation/bloc/icd_bloc.dart'; // Add this
+import '../../../icd/presentation/bloc/icd_event_state.dart'; // Add this
+import '../../../icd/presentation/pages/icd_search_page.dart'; // Add this
+import '../../../icd/presentation/pages/icd_edit_page.dart'; // Add this
 
 /// Registrasi detail page.
 class RegistrasiDetailPage extends StatelessWidget {
@@ -22,10 +27,17 @@ class RegistrasiDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) =>
-          RegistrasiDetailBloc(apiClient: context.read<ApiClient>())
-            ..add(LoadRegistrasiDetailEvent(id: registrasiId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) =>
+              RegistrasiDetailBloc(apiClient: context.read<ApiClient>())
+                ..add(LoadRegistrasiDetailEvent(id: registrasiId)),
+        ),
+        BlocProvider(
+          create: (context) => IcdBloc(apiClient: context.read<ApiClient>()),
+        ),
+      ],
       child: const _RegistrasiDetailView(),
     );
   }
@@ -36,23 +48,27 @@ class _RegistrasiDetailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<RegistrasiDetailBloc, RegistrasiDetailState>(
+    return BlocListener<IcdBloc, IcdState>(
       listener: (context, state) {
-        if (state is TagihanGeneratedState) {
+        if (state is IcdSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('Tagihan berhasil dibuat'),
-              backgroundColor: AppColors.secondary,
-              action: SnackBarAction(
-                label: 'Lihat',
-                textColor: Colors.white,
-                onPressed: () {
-                  // TODO: Navigate to tagihan detail
-                },
-              ),
+              content: Text(state.message),
+              backgroundColor: AppColors.statusSuccess,
             ),
           );
-        } else if (state is RegistrasiDetailError) {
+          // Refresh details
+          final currentState = context.read<RegistrasiDetailBloc>().state;
+          if (currentState is RegistrasiDetailLoaded) {
+            context.read<RegistrasiDetailBloc>().add(
+              RefreshRegistrasiDetailEvent(id: currentState.registrasi.id),
+            );
+          } else if (currentState is TagihanGeneratedState) {
+            context.read<RegistrasiDetailBloc>().add(
+              RefreshRegistrasiDetailEvent(id: currentState.registrasi.id),
+            );
+          }
+        } else if (state is IcdError) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.message),
@@ -61,13 +77,39 @@ class _RegistrasiDetailView extends StatelessWidget {
           );
         }
       },
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: _buildAppBar(context, state),
-          body: _buildBody(context, state),
-        );
-      },
+      child: BlocConsumer<RegistrasiDetailBloc, RegistrasiDetailState>(
+        listener: (context, state) {
+          if (state is TagihanGeneratedState) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Tagihan berhasil dibuat'),
+                backgroundColor: AppColors.secondary,
+                action: SnackBarAction(
+                  label: 'Lihat',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    // TODO: Navigate to tagihan detail
+                  },
+                ),
+              ),
+            );
+          } else if (state is RegistrasiDetailError) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: AppColors.destructive,
+              ),
+            );
+          }
+        },
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            appBar: _buildAppBar(context, state),
+            body: _buildBody(context, state),
+          );
+        },
+      ),
     );
   }
 
@@ -200,10 +242,11 @@ class _RegistrasiDetailView extends StatelessWidget {
           const SizedBox(height: 16),
 
           // ICD List
-          if (registrasi.icdList != null && registrasi.icdList!.isNotEmpty) ...[
-            _buildIcdCard(registrasi),
-            const SizedBox(height: 16),
-          ],
+          if (registrasi.icdList != null && registrasi.icdList!.isNotEmpty)
+            _buildIcdCard(context, registrasi)
+          else
+            _buildAddIcdCard(context, registrasi),
+          const SizedBox(height: 16),
 
           // Tindakan List
           if (registrasi.tindakanList != null &&
@@ -323,6 +366,96 @@ class _RegistrasiDetailView extends StatelessWidget {
         RefreshRegistrasiDetailEvent(id: registrasi.id),
       );
     }
+  }
+
+  Widget _buildAddIcdCard(BuildContext context, Registrasi registrasi) {
+    return AppCard(
+      title: 'Diagnosis (ICD)',
+      content: Column(
+        children: [
+          const Text(
+            'Belum ada diagnosis ICD.',
+            style: TextStyle(color: AppColors.mutedForeground),
+          ),
+          const SizedBox(height: 12),
+          AppButton(
+            onPressed: () => _navigateToIcdSearch(context, registrasi),
+            fullWidth: true,
+            icon: Icons.add_rounded,
+            child: const Text('Tambah Diagnosis'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _navigateToIcdSearch(BuildContext context, Registrasi registrasi) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => IcdSearchPage(
+          registrasiId: registrasi.id,
+          existingIcdIds: registrasi.icdList?.map((e) => e.id).toList() ?? [],
+        ),
+      ),
+    );
+
+    if (result == true && context.mounted) {
+      context.read<RegistrasiDetailBloc>().add(
+        RefreshRegistrasiDetailEvent(id: registrasi.id),
+      );
+    }
+  }
+
+  void _navigateToIcdEdit(
+    BuildContext context,
+    Registrasi registrasi,
+    Icd icd,
+  ) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            IcdEditPage(registrasiId: registrasi.id, icd: icd),
+      ),
+    );
+
+    if (result == true && context.mounted) {
+      context.read<RegistrasiDetailBloc>().add(
+        RefreshRegistrasiDetailEvent(id: registrasi.id),
+      );
+    }
+  }
+
+  void _confirmDeleteIcd(BuildContext context, Registrasi registrasi, Icd icd) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus Diagnosis?'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus diagnosis ${icd.kode} - ${icd.nama}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<IcdBloc>().add(
+                RemoveIcdFromRegistrasiEvent(
+                  registrasiId: registrasi.id,
+                  icdId: icd.id,
+                ),
+              );
+            },
+            style: TextButton.styleFrom(foregroundColor: AppColors.destructive),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildHeaderCard(Registrasi registrasi) {
@@ -534,9 +667,37 @@ class _RegistrasiDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildIcdCard(Registrasi registrasi) {
+  Widget _buildIcdCard(BuildContext context, Registrasi registrasi) {
     return AppCard(
-      title: 'Diagnosis (ICD)',
+      titleWidget: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Diagnosis (ICD)',
+            style: AppTypography.h3.copyWith(color: AppColors.cardForeground),
+          ),
+          InkWell(
+            onTap: () => _navigateToIcdSearch(context, registrasi),
+            borderRadius: BorderRadius.circular(4),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              child: Row(
+                children: [
+                  Icon(Icons.add_rounded, size: 16, color: AppColors.secondary),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Tambah',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColors.secondary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
       content: Column(
         children: registrasi.icdList!.map((icd) {
           final isPrimary = icd.pivot?.isPrimary == true;
@@ -544,42 +705,121 @@ class _RegistrasiDetailView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isPrimary
-                        ? AppColors.primary.withValues(alpha: 0.1)
-                        : AppColors.muted,
-                    borderRadius: AppRadius.borderRadiusSm,
-                  ),
-                  child: Text(
-                    icd.kode,
-                    style: AppTypography.caption.copyWith(
-                      color: isPrimary
-                          ? AppColors.primary
-                          : AppColors.foreground,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    icd.nama,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.foreground,
-                    ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isPrimary
+                                  ? AppColors.primary.withValues(alpha: 0.1)
+                                  : AppColors.muted,
+                              borderRadius: AppRadius.borderRadiusSm,
+                            ),
+                            child: Text(
+                              icd.kode,
+                              style: AppTypography.caption.copyWith(
+                                color: isPrimary
+                                    ? AppColors.primary
+                                    : AppColors.foreground,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              icd.nama,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.foreground,
+                              ),
+                            ),
+                          ),
+                          if (isPrimary)
+                            AppBadge(
+                              label: 'Primer',
+                              variant: BadgeVariant.primary,
+                              size: BadgeSize.sm,
+                            ),
+                        ],
+                      ),
+                      if (icd.pivot?.kasus != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4, left: 2),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.comment_outlined,
+                                size: 12,
+                                color: AppColors.mutedForeground,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                icd.pivot!.kasus!,
+                                style: AppTypography.caption.copyWith(
+                                  color: AppColors.mutedForeground,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-                if (isPrimary)
-                  AppBadge(
-                    label: 'Primer',
-                    variant: BadgeVariant.primary,
-                    size: BadgeSize.sm,
+                // Actions
+                PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    size: 20,
+                    color: AppColors.mutedForeground,
                   ),
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      _navigateToIcdEdit(context, registrasi, icd);
+                    } else if (value == 'delete') {
+                      _confirmDeleteIcd(context, registrasi, icd);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.edit_rounded,
+                            size: 16,
+                            color: AppColors.foreground,
+                          ),
+                          const SizedBox(width: 8),
+                          const Text('Edit'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.delete_outline_rounded,
+                            size: 16,
+                            color: AppColors.destructive,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Hapus',
+                            style: TextStyle(color: AppColors.destructive),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           );
