@@ -18,7 +18,10 @@ class ApiEndpoints {
   // Pasien (Patient)
   // ========================================
   static const String pasien = '/pasien';
+  static const String pasienStore = '/pasien';
   static String pasienDetail(int id) => '/pasien/$id';
+  static String pasienUpdate(int id) => '/pasien/$id';
+  static String pasienDelete(int id) => '/pasien/$id';
   static String pasienAiAnalysis(int id) => '/pasien/$id/ai-analysis';
 
   // ========================================
