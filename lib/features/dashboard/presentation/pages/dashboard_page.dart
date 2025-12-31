@@ -489,6 +489,9 @@ class _DashboardPageState extends State<DashboardPage> {
       onTap: () {
         if (!isActive) {
           switch (label) {
+            case 'Pasien':
+              Navigator.of(context).pushNamed('/pasien');
+              break;
             case 'Registrasi':
               Navigator.of(context).pushNamed('/registrasi');
               break;
