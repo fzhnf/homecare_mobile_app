@@ -212,6 +212,61 @@ class _AnamnesaFormViewState extends State<_AnamnesaFormView> {
     }
   }
 
+  void _fillDemoData() {
+    _keluhanController.text =
+        'Demam tinggi sudah 3 hari, disertai batuk dan pilek.';
+    _tekananDarahController.text = '120/80';
+    _suhuController.text = '38.5';
+    _nadiController.text = '88';
+    _pernapasanController.text = '20';
+    _beratBadanController.text = '65';
+    _tinggiBadanController.text = '170';
+    // IMT auto-calcs via listener
+    _lingkarKepalaController.text = '55';
+    _alatBantuController.text = '-';
+    _prothesaController.text = '-';
+    _cacatTubuhController.text = '-';
+    _lainnyaController.text = '-';
+    _riwayatController.text = 'Tidak ada riwayat penyakit serius.';
+    _pemeriksaanFisikController.text =
+        'Pasien tampak lemah, suhu tubuh meningkat.';
+    _diagnosisController.text = 'Febris, Observasi ISPA';
+    _rencanaTerapiController.text = 'Paracetamol 3x500mg, Istirahat cukup.';
+    _pemeriksaanPenunjangController.text = 'Darah Lengkap';
+    _edukasiKetController.text = 'Minum air putih yang banyak.';
+
+    setState(() {
+      _riwayatAlergi = '0';
+      _adl = '0';
+      _resikoJatuh = '0';
+      _jalanNafas = '0';
+      _polaNafas = '0';
+      _hipertermia = true;
+      _nyeriKronik = false;
+      _nyeriAkut = true;
+      _mual = true;
+      _gangguanPerfusi = false;
+      _gangguanCairan = false;
+      _caraBerjalan = '0';
+      _caraBerjalan2 = '0';
+      _menopang = '0';
+      _risiko = 'risiko_rendah';
+      _nutrisiBb = 'Normal';
+      _asupMakan = 'Kurang';
+      _strongKids1 = '0';
+      _strongKids2 = '0';
+      _strongKids3 = '0';
+      _strongKids4 = '0';
+      _kontrol = 'Kontrol 1 minggu';
+      _jenisPerawatan = 'kuratif';
+      _edukasi = '1';
+      _rencUsiaLanjut = '0';
+      _rencHmbtnMobil = '0';
+      _rencLayananMedis = '0';
+      _rencTergntOrg = '0';
+    });
+  }
+
   @override
   void dispose() {
     _scrollController.dispose();
@@ -394,6 +449,19 @@ class _AnamnesaFormViewState extends State<_AnamnesaFormView> {
                   'Keluhan & Tanda Vital',
                   Icons.monitor_heart_outlined,
                 ),
+                if (!_isEditing) ...[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: AppButton(
+                      onPressed: _fillDemoData,
+                      size: ButtonSize.sm,
+                      variant: ButtonVariant.outline,
+                      icon: Icons.auto_fix_high_rounded,
+                      child: const Text('Isi Data Demo'),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 AppTextArea(
                   controller: _keluhanController,
                   label: 'Keluhan Utama',
