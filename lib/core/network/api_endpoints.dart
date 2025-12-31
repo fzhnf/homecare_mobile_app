@@ -77,6 +77,7 @@ class ApiEndpoints {
   static String tagihanUpdate(int id) => '/tagihan/$id';
   static String tagihanDelete(int id) => '/tagihan/$id';
   static String tagihanDownloadPdf(int id) => '/tagihan/$id/download-pdf';
+  static String tagihanMarkPaid(int id) => '/tagihan/$id/mark-paid';
 
   // ========================================
   // Laporan (Reports)

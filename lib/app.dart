@@ -7,6 +7,8 @@ import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/auth/presentation/bloc/auth_event_state.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 import 'features/dashboard/presentation/pages/dashboard_page.dart';
+import 'features/registrasi/presentation/pages/registrasi_list_page.dart';
+import 'features/tagihan/presentation/pages/tagihan_list_page.dart';
 
 /// Main application widget.
 class HomeCareApp extends StatelessWidget {
@@ -72,6 +74,16 @@ class HomeCareApp extends StatelessWidget {
       case '/dashboard':
         return MaterialPageRoute(
           builder: (_) => const DashboardPage(),
+          settings: settings,
+        );
+      case '/registrasi':
+        return MaterialPageRoute(
+          builder: (_) => const RegistrasiListPage(),
+          settings: settings,
+        );
+      case '/tagihan':
+        return MaterialPageRoute(
+          builder: (_) => const TagihanListPage(),
           settings: settings,
         );
       default:

@@ -415,9 +415,18 @@ class _DashboardPageState extends State<DashboardPage> {
     return InkWell(
       onTap: () {
         if (!isActive) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Halaman $label dalam pengembangan')),
-          );
+          switch (label) {
+            case 'Registrasi':
+              Navigator.of(context).pushNamed('/registrasi');
+              break;
+            case 'Tagihan':
+              Navigator.of(context).pushNamed('/tagihan');
+              break;
+            default:
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Halaman $label dalam pengembangan')),
+              );
+          }
         }
       },
       borderRadius: AppRadius.borderRadiusLg,

@@ -1,0 +1,5063 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Laravel",
+        "version": "0.0.1"
+    },
+    "servers": [
+        {
+            "url": "http:\/\/localhost:8000\/api"
+        }
+    ],
+    "paths": {
+        "\/v1\/user": {
+            "get": {
+                "responses": {
+                    "200": {
+                        "description": "`User`",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "$ref": "#\/components\/schemas\/User"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/anamnesa\/create": {
+            "get": {
+                "operationId": "anamnesa.create",
+                "tags": [
+                    "Anamnesa"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "doctors": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Dokter"
+                                            }
+                                        },
+                                        "polis": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Poli"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "doctors",
+                                        "polis"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/anamnesa": {
+            "post": {
+                "operationId": "anamnesa.store",
+                "tags": [
+                    "Anamnesa"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/StoreAnamnesaRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Data anamnesa berhasil ditambahkan"
+                                            ]
+                                        },
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/Anamnesa"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/anamnesa\/{anamnesa}\/edit": {
+            "get": {
+                "operationId": "anamnesa.edit",
+                "tags": [
+                    "Anamnesa"
+                ],
+                "parameters": [
+                    {
+                        "name": "anamnesa",
+                        "in": "path",
+                        "required": true,
+                        "description": "The anamnesa ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "anamnesa": {
+                                            "$ref": "#\/components\/schemas\/Anamnesa"
+                                        },
+                                        "doctors": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Dokter"
+                                            }
+                                        },
+                                        "polis": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Poli"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "anamnesa",
+                                        "doctors",
+                                        "polis"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/anamnesa\/{anamnesa}": {
+            "put": {
+                "operationId": "anamnesa.update",
+                "tags": [
+                    "Anamnesa"
+                ],
+                "parameters": [
+                    {
+                        "name": "anamnesa",
+                        "in": "path",
+                        "required": true,
+                        "description": "The anamnesa ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/UpdateAnamnesaRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Data anamnesa berhasil diperbarui"
+                                            ]
+                                        },
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "anamnesa.destroy",
+                "tags": [
+                    "Anamnesa"
+                ],
+                "parameters": [
+                    {
+                        "name": "anamnesa",
+                        "in": "path",
+                        "required": true,
+                        "description": "The anamnesa ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Data anamnesa berhasil dihapus"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/login": {
+            "post": {
+                "operationId": "authenticatedSession.store",
+                "summary": "Handle an incoming authentication request (Web + API)",
+                "tags": [
+                    "AuthenticatedSession"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#\/components\/schemas\/LoginRequest"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "remember": {
+                                                "type": "boolean",
+                                                "default": false
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/logout": {
+            "post": {
+                "operationId": "authenticatedSession.destroy",
+                "summary": "Destroy an authenticated session (Web + API)",
+                "tags": [
+                    "AuthenticatedSession"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/dashboard": {
+            "get": {
+                "operationId": "dashboard.index",
+                "tags": [
+                    "Dashboard"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "stats": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total_pasien": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "registrasi_hari_ini": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "perlu_persetujuan": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "perlu_dilengkapi": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "siap_billing": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "total_pasien",
+                                                "registrasi_hari_ini",
+                                                "perlu_persetujuan",
+                                                "perlu_dilengkapi",
+                                                "siap_billing"
+                                            ]
+                                        },
+                                        "recent_registrations": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Registrasi"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "stats",
+                                        "recent_registrations"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/icd\/create": {
+            "get": {
+                "operationId": "icd.create",
+                "tags": [
+                    "Icd"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "icd_list": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Icd"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "icd_list"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/icd": {
+            "post": {
+                "operationId": "icd.store",
+                "tags": [
+                    "Icd"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/StoreIcdPivotRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ICD berhasil ditambahkan"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/icd\/{icdId}\/edit": {
+            "get": {
+                "operationId": "icd.edit",
+                "tags": [
+                    "Icd"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "icdId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "icd_list": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Icd"
+                                            }
+                                        },
+                                        "current_icd": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "icd_id": {
+                                                    "type": "string"
+                                                },
+                                                "kode": {
+                                                    "type": "string"
+                                                },
+                                                "kat_icd": {
+                                                    "type": "string"
+                                                },
+                                                "deskripsi": {
+                                                    "type": "string"
+                                                },
+                                                "is_primary": {
+                                                    "type": "boolean"
+                                                },
+                                                "kasus": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "enum": [
+                                                                ""
+                                                            ]
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "icd_id",
+                                                "kode",
+                                                "kat_icd",
+                                                "deskripsi",
+                                                "is_primary",
+                                                "kasus"
+                                            ]
+                                        },
+                                        "icd_id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "icd_list",
+                                        "current_icd",
+                                        "icd_id"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/icd\/{icdId}": {
+            "put": {
+                "operationId": "icd.update",
+                "tags": [
+                    "Icd"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "icdId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/UpdateIcdPivotRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ICD berhasil diperbarui"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "icd.destroy",
+                "tags": [
+                    "Icd"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "icdId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "ICD berhasil dihapus"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/laporan\/schedule": {
+            "get": {
+                "operationId": "laporan.schedule",
+                "summary": "Schedule - List active registrations (not finished)",
+                "tags": [
+                    "Laporan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasis": {
+                                            "type": "string"
+                                        },
+                                        "filters": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasis",
+                                        "filters"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/laporan\/report": {
+            "get": {
+                "operationId": "laporan.report",
+                "summary": "Report - List unprinted invoices",
+                "tags": [
+                    "Laporan"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "tagihans": {
+                                            "type": "string"
+                                        },
+                                        "filters": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "tagihans",
+                                        "filters"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/pasien\/{pasien}\/ai-analysis": {
+            "get": {
+                "operationId": "pasien.aiAnalysis",
+                "tags": [
+                    "Pasien"
+                ],
+                "parameters": [
+                    {
+                        "name": "pasien",
+                        "in": "path",
+                        "required": true,
+                        "description": "The pasien ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "registrations",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "pasien": {
+                                            "$ref": "#\/components\/schemas\/Pasien"
+                                        },
+                                        "analysis": {
+                                            "type": "string"
+                                        },
+                                        "registrationCount": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "fromCache": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "boolean"
+                                                }
+                                            ]
+                                        },
+                                        "error": {
+                                            "type": "null"
+                                        }
+                                    },
+                                    "required": [
+                                        "pasien",
+                                        "analysis",
+                                        "registrationCount",
+                                        "fromCache",
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "pasien": {
+                                                    "$ref": "#\/components\/schemas\/Pasien"
+                                                },
+                                                "analysis": {
+                                                    "type": "null"
+                                                },
+                                                "error": {
+                                                    "type": "string"
+                                                },
+                                                "registrationCount": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "fromCache": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "pasien",
+                                                "analysis",
+                                                "error",
+                                                "registrationCount",
+                                                "fromCache"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "pasien": {
+                                                    "$ref": "#\/components\/schemas\/Pasien"
+                                                },
+                                                "analysis": {
+                                                    "type": "null"
+                                                },
+                                                "error": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "Invalid registration count. Please use 1, 2, 3, or 5."
+                                                    ]
+                                                },
+                                                "registrationCount": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "array",
+                                                            "items": {}
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "fromCache": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "pasien",
+                                                "analysis",
+                                                "error",
+                                                "registrationCount",
+                                                "fromCache"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/pasien": {
+            "get": {
+                "operationId": "v1.pasien.index",
+                "tags": [
+                    "Pasien"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "gender",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "pasien": {
+                                            "$ref": "#\/components\/schemas\/LengthAwarePaginator"
+                                        },
+                                        "filters": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "statistik": {
+                                            "type": "object",
+                                            "properties": {
+                                                "baru": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "laki": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "perempuan": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "baru",
+                                                "laki",
+                                                "perempuan"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "pasien",
+                                        "filters",
+                                        "statistik"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.pasien.store",
+                "tags": [
+                    "Pasien"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/StorePasienRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Data pasien berhasil ditambahkan"
+                                            ]
+                                        },
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/Pasien"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/pasien\/{pasien}": {
+            "get": {
+                "operationId": "v1.pasien.show",
+                "tags": [
+                    "Pasien"
+                ],
+                "parameters": [
+                    {
+                        "name": "pasien",
+                        "in": "path",
+                        "required": true,
+                        "description": "The pasien ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "pasien": {
+                                            "$ref": "#\/components\/schemas\/Pasien"
+                                        }
+                                    },
+                                    "required": [
+                                        "pasien"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.pasien.update",
+                "tags": [
+                    "Pasien"
+                ],
+                "parameters": [
+                    {
+                        "name": "pasien",
+                        "in": "path",
+                        "required": true,
+                        "description": "The pasien ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/UpdatePasienRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Data pasien berhasil diperbarui"
+                                            ]
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#\/components\/schemas\/Pasien"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.pasien.destroy",
+                "tags": [
+                    "Pasien"
+                ],
+                "parameters": [
+                    {
+                        "name": "pasien",
+                        "in": "path",
+                        "required": true,
+                        "description": "The pasien ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Data pasien berhasil dihapus"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi": {
+            "get": {
+                "operationId": "v1.registrasi.index",
+                "tags": [
+                    "Registrasi"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/LengthAwarePaginator"
+                                        },
+                                        "filters": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "filters"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.registrasi.store",
+                "tags": [
+                    "Registrasi"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/StoreRegistrasiRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Registrasi berhasil dibuat"
+                                            ]
+                                        },
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}": {
+            "get": {
+                "operationId": "v1.registrasi.show",
+                "tags": [
+                    "Registrasi"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "ready_for_billing": {
+                                            "type": "boolean"
+                                        },
+                                        "kategori_layanan": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/KategoriLayanan"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "ready_for_billing",
+                                        "kategori_layanan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.registrasi.update",
+                "tags": [
+                    "Registrasi"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/UpdateRegistrasiRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Registrasi berhasil diperbarui"
+                                            ]
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#\/components\/schemas\/Registrasi"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.registrasi.destroy",
+                "tags": [
+                    "Registrasi"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Registrasi berhasil dihapus"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/verify-billing": {
+            "post": {
+                "operationId": "registrasi.verifyBilling",
+                "summary": "Verify registrasi for billing",
+                "tags": [
+                    "Registrasi"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Registrasi berhasil diverifikasi dan siap untuk billing. Pasien telah dihapus dari daftar jadwal."
+                                            ]
+                                        },
+                                        "data": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#\/components\/schemas\/Registrasi"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tagihan\/create": {
+            "get": {
+                "operationId": "tagihan.create",
+                "summary": "Show create tagihan form data (from registrasi context)",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "kategori_layanan": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/KategoriLayanan"
+                                            }
+                                        },
+                                        "invoice_number": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "kategori_layanan",
+                                        "invoice_number"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tagihan": {
+            "post": {
+                "operationId": "tagihan.store",
+                "summary": "Store new tagihan (from registrasi context)",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/StoreTagihanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "$ref": "#\/components\/schemas\/Tagihan"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tagihan\/generate": {
+            "get": {
+                "operationId": "tagihan.generate",
+                "summary": "Auto-generate tagihan from tindakan",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/tagihan": {
+            "get": {
+                "operationId": "tagihan.index",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "period",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "tagihan": {
+                                            "$ref": "#\/components\/schemas\/LengthAwarePaginator"
+                                        },
+                                        "filters": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "totalBiayaKeseluruhan": {},
+                                        "totalBiayaFiltered": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "tagihan",
+                                        "filters",
+                                        "totalBiayaKeseluruhan",
+                                        "totalBiayaFiltered"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/tagihan\/{tagihan}": {
+            "get": {
+                "operationId": "tagihan.show",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "tagihan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tagihan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "tagihan": {
+                                            "$ref": "#\/components\/schemas\/Tagihan"
+                                        },
+                                        "kategori_layanan": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/KategoriLayanan"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "tagihan",
+                                        "kategori_layanan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "tagihan.update",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "tagihan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tagihan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "$ref": "#\/components\/schemas\/UpdateTagihanRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Tagihan berhasil diperbarui"
+                                            ]
+                                        },
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "tagihan.destroy",
+                "summary": "Hapus tagihan dan kembalikan registrasi ke daftar schedule",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "tagihan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tagihan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Tagihan berhasil dihapus, pasien kembali ke daftar schedule."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/tagihan\/{tagihan}\/edit": {
+            "get": {
+                "operationId": "tagihan.edit",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "tagihan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tagihan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "tagihan": {
+                                            "$ref": "#\/components\/schemas\/Tagihan"
+                                        },
+                                        "kategori_layanan": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/KategoriLayanan"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "tagihan",
+                                        "kategori_layanan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/tagihan\/{tagihan}\/download-pdf": {
+            "get": {
+                "operationId": "tagihan.downloadPdf",
+                "tags": [
+                    "Tagihan"
+                ],
+                "parameters": [
+                    {
+                        "name": "tagihan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The tagihan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tindakan\/create": {
+            "get": {
+                "operationId": "tindakan.create",
+                "tags": [
+                    "Tindakan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "tindakan_list": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Tindakan"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "tindakan_list"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tindakan": {
+            "post": {
+                "operationId": "tindakan.store",
+                "tags": [
+                    "Tindakan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "tindakan_id": {
+                                        "type": "integer"
+                                    },
+                                    "jumlah": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "harga_satuan": {
+                                        "type": "number",
+                                        "minimum": 0
+                                    },
+                                    "diskon": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "petugas_nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "keterangan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "tindakan_id",
+                                    "jumlah",
+                                    "harga_satuan"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Tindakan berhasil ditambahkan"
+                                            ]
+                                        },
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#\/components\/schemas\/Tindakan"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tindakan\/{tindakanId}\/edit": {
+            "get": {
+                "operationId": "tindakan.edit",
+                "tags": [
+                    "Tindakan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "tindakanId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "registrasi": {
+                                            "$ref": "#\/components\/schemas\/Registrasi"
+                                        },
+                                        "tindakan_list": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#\/components\/schemas\/Tindakan"
+                                            }
+                                        },
+                                        "current_tindakan": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#\/components\/schemas\/Tindakan"
+                                                },
+                                                {
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "registrasi",
+                                        "tindakan_list",
+                                        "current_tindakan"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "\/v1\/registrasi\/{registrasi}\/tindakan\/{tindakanId}": {
+            "put": {
+                "operationId": "tindakan.update",
+                "tags": [
+                    "Tindakan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "tindakanId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application\/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "jumlah": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "harga_satuan": {
+                                        "type": "number",
+                                        "minimum": 0
+                                    },
+                                    "diskon": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "petugas_nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "keterangan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "jumlah",
+                                    "harga_satuan"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Tindakan berhasil diperbarui"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#\/components\/responses\/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "tindakan.destroy",
+                "tags": [
+                    "Tindakan"
+                ],
+                "parameters": [
+                    {
+                        "name": "registrasi",
+                        "in": "path",
+                        "required": true,
+                        "description": "The registrasi ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "tindakanId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "500": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "error": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "error"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application\/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Tindakan berhasil dihapus"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#\/components\/responses\/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#\/components\/responses\/AuthenticationException"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Anamnesa": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "registrasi_id": {
+                        "type": "integer"
+                    },
+                    "dokter_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "keluhan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tekanan_darah": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "nadi": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "suhu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pernapasan": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "berat_badan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tinggi_badan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "imt": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lingkar_kepala": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "alat_bantu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "prothesa": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cacat_tubuh": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "adl": {
+                        "type": "integer"
+                    },
+                    "resiko_jatuh": {
+                        "type": "integer"
+                    },
+                    "riwayat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "riwayat_alergi": {
+                        "type": "integer"
+                    },
+                    "jalan_nafas": {
+                        "type": "integer"
+                    },
+                    "pola_nafas": {
+                        "type": "integer"
+                    },
+                    "hipertermia": {
+                        "type": "integer"
+                    },
+                    "nyeri_kronik": {
+                        "type": "integer"
+                    },
+                    "nyeri_akut": {
+                        "type": "integer"
+                    },
+                    "mual": {
+                        "type": "integer"
+                    },
+                    "gangguan_perfusi": {
+                        "type": "integer"
+                    },
+                    "gangguan_cairan": {
+                        "type": "integer"
+                    },
+                    "lainnya": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pemeriksaan_fisik": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "diagnosis": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "rencana_dan_terapi": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pemeriksaan_penunjang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cara_berjalan": {
+                        "type": "integer"
+                    },
+                    "cara_berjalan2": {
+                        "type": "integer"
+                    },
+                    "menopang": {
+                        "type": "integer"
+                    },
+                    "risiko": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "nutrisi_bb": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "asup_makan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "strong_kids1": {
+                        "type": "integer"
+                    },
+                    "strong_kids2": {
+                        "type": "integer"
+                    },
+                    "strong_kids3": {
+                        "type": "integer"
+                    },
+                    "strong_kids4": {
+                        "type": "integer"
+                    },
+                    "kontrol": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "jenis_perawatan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "edukasi": {
+                        "type": "integer"
+                    },
+                    "edukasi_ket": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renc_usia_lanjut": {
+                        "type": "integer"
+                    },
+                    "renc_hmbtn_mobil": {
+                        "type": "integer"
+                    },
+                    "renc_layanan_medis": {
+                        "type": "integer"
+                    },
+                    "renc_tergnt_org": {
+                        "type": "integer"
+                    },
+                    "tanggal": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "poli_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "registrasi_id",
+                    "dokter_id",
+                    "keluhan",
+                    "tekanan_darah",
+                    "nadi",
+                    "suhu",
+                    "pernapasan",
+                    "berat_badan",
+                    "tinggi_badan",
+                    "imt",
+                    "lingkar_kepala",
+                    "alat_bantu",
+                    "prothesa",
+                    "cacat_tubuh",
+                    "adl",
+                    "resiko_jatuh",
+                    "riwayat",
+                    "riwayat_alergi",
+                    "jalan_nafas",
+                    "pola_nafas",
+                    "hipertermia",
+                    "nyeri_kronik",
+                    "nyeri_akut",
+                    "mual",
+                    "gangguan_perfusi",
+                    "gangguan_cairan",
+                    "lainnya",
+                    "pemeriksaan_fisik",
+                    "diagnosis",
+                    "rencana_dan_terapi",
+                    "pemeriksaan_penunjang",
+                    "cara_berjalan",
+                    "cara_berjalan2",
+                    "menopang",
+                    "risiko",
+                    "nutrisi_bb",
+                    "asup_makan",
+                    "strong_kids1",
+                    "strong_kids2",
+                    "strong_kids3",
+                    "strong_kids4",
+                    "kontrol",
+                    "jenis_perawatan",
+                    "edukasi",
+                    "edukasi_ket",
+                    "renc_usia_lanjut",
+                    "renc_hmbtn_mobil",
+                    "renc_layanan_medis",
+                    "renc_tergnt_org",
+                    "tanggal",
+                    "poli_id",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Anamnesa"
+            },
+            "Dokter": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "dokter_id": {
+                        "type": "string"
+                    },
+                    "nama_dokter": {
+                        "type": "string"
+                    },
+                    "bidang_keahlian": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "dokter_id",
+                    "nama_dokter",
+                    "bidang_keahlian",
+                    "is_active",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Dokter"
+            },
+            "Icd": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "kode": {
+                        "type": "string"
+                    },
+                    "kat_icd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "deskripsi": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kode",
+                    "kat_icd",
+                    "deskripsi",
+                    "is_active",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Icd"
+            },
+            "JenisKelaminPasien": {
+                "type": "string",
+                "enum": [
+                    "P",
+                    "L"
+                ],
+                "title": "JenisKelaminPasien"
+            },
+            "KategoriLayanan": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "kode": {
+                        "type": "string"
+                    },
+                    "nama": {
+                        "type": "string"
+                    },
+                    "urutan": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kode",
+                    "nama",
+                    "urutan",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "KategoriLayanan"
+            },
+            "LengthAwarePaginator": {
+                "type": "array",
+                "items": {},
+                "title": "LengthAwarePaginator"
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "title": "LoginRequest"
+            },
+            "Pasien": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "mrn": {
+                        "type": "string"
+                    },
+                    "nama": {
+                        "type": "string"
+                    },
+                    "alamat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "telepon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tanggal_lahir": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "jenis_kelamin": {
+                        "anyOf": [
+                            {
+                                "$ref": "#\/components\/schemas\/JenisKelaminPasien"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "mrn",
+                    "nama",
+                    "alamat",
+                    "telepon",
+                    "tanggal_lahir",
+                    "jenis_kelamin",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Pasien"
+            },
+            "Poli": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "kode_poli": {
+                        "type": "string"
+                    },
+                    "nama_poli": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "created_at",
+                    "updated_at",
+                    "kode_poli",
+                    "nama_poli"
+                ],
+                "title": "Poli"
+            },
+            "Registrasi": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "no_reg": {
+                        "type": "string"
+                    },
+                    "pasien_id": {
+                        "type": "integer"
+                    },
+                    "tgl_jam_reg": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "jenis_kunjungan": {
+                        "type": "string"
+                    },
+                    "tipe_pasien": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_nama": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_no_pegawai": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_alamat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_telepon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "eselon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "no_urut": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "dokter_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kode_poli": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "asal_pasien": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pasien_baru": {
+                        "type": "integer"
+                    },
+                    "pagi_sore": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "$ref": "#\/components\/schemas\/RegistrasiStatus"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "is_cash": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "is_pribadi": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "file_persetujuan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "no_reg",
+                    "pasien_id",
+                    "tgl_jam_reg",
+                    "jenis_kunjungan",
+                    "tipe_pasien",
+                    "penanggung_nama",
+                    "penanggung_no_pegawai",
+                    "penanggung_alamat",
+                    "penanggung_telepon",
+                    "penanggung_id",
+                    "eselon",
+                    "no_urut",
+                    "dokter_id",
+                    "kode_poli",
+                    "asal_pasien",
+                    "pasien_baru",
+                    "pagi_sore",
+                    "status",
+                    "created_at",
+                    "updated_at",
+                    "is_cash",
+                    "is_pribadi",
+                    "file_persetujuan"
+                ],
+                "title": "Registrasi"
+            },
+            "RegistrasiStatus": {
+                "type": "string",
+                "enum": [
+                    "belum_diisi",
+                    "perlu_persetujuan",
+                    "belum_dibuat_tagihan",
+                    "selesai",
+                    "batal"
+                ],
+                "title": "RegistrasiStatus"
+            },
+            "StoreAnamnesaRequest": {
+                "type": "object",
+                "properties": {
+                    "registrasi_id": {
+                        "type": "integer"
+                    },
+                    "dokter_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "poli_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tanggal": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "keluhan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "riwayat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "riwayat_alergi": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "pemeriksaan_fisik": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pemeriksaan_penunjang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "diagnosis": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "rencana_dan_terapi": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "edukasi": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "edukasi_ket": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kontrol": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tekanan_darah": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Vital Signs"
+                    },
+                    "nadi": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "suhu": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pernapasan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "berat_badan": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "tinggi_badan": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "imt": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "lingkar_kepala": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "adl": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Assessment Flags"
+                    },
+                    "resiko_jatuh": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "jalan_nafas": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "pola_nafas": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "hipertermia": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "nyeri_kronik": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "nyeri_akut": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "mual": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "gangguan_perfusi": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "gangguan_cairan": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "cara_berjalan": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "cara_berjalan2": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "menopang": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "strong_kids1": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Strong Kids"
+                    },
+                    "strong_kids2": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "strong_kids3": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "strong_kids4": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "renc_usia_lanjut": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Risk Planning"
+                    },
+                    "renc_hmbtn_mobil": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "renc_layanan_medis": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "renc_tergnt_org": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "risiko": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Other Fields"
+                    },
+                    "jenis_perawatan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "alat_bantu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "asup_makan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cacat_tubuh": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "prothesa": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "nutrisi_bb": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lainnya": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "registrasi_id",
+                    "tanggal"
+                ],
+                "title": "StoreAnamnesaRequest"
+            },
+            "StoreIcdPivotRequest": {
+                "type": "object",
+                "properties": {
+                    "icd_id": {
+                        "type": "integer"
+                    },
+                    "is_primary": {
+                        "type": "boolean"
+                    },
+                    "kasus": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    }
+                },
+                "required": [
+                    "icd_id",
+                    "is_primary"
+                ],
+                "title": "StoreIcdPivotRequest"
+            },
+            "StorePasienRequest": {
+                "type": "object",
+                "properties": {
+                    "mrn": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "nama": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "tanggal_lahir": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "jenis_kelamin": {
+                        "$ref": "#\/components\/schemas\/JenisKelaminPasien"
+                    },
+                    "alamat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "telepon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    }
+                },
+                "required": [
+                    "mrn",
+                    "nama",
+                    "tanggal_lahir",
+                    "jenis_kelamin"
+                ],
+                "title": "StorePasienRequest"
+            },
+            "StoreRegistrasiRequest": {
+                "type": "object",
+                "properties": {
+                    "no_reg": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "no_urut": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pasien_id": {
+                        "type": "integer"
+                    },
+                    "tgl_jam_reg": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "kode_poli": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "dokter_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "jenis_kunjungan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "asal_pasien": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "tipe_pasien": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "pasien_baru": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "pagi_sore": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10
+                    },
+                    "is_cash": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "is_pribadi": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "eselon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "status": {
+                        "$ref": "#\/components\/schemas\/RegistrasiStatus"
+                    },
+                    "penanggung_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Penanggung Data",
+                        "maxLength": 50
+                    },
+                    "penanggung_nama": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "penanggung_no_pegawai": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "penanggung_alamat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_telepon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    }
+                },
+                "required": [
+                    "no_reg",
+                    "pasien_id",
+                    "tgl_jam_reg"
+                ],
+                "title": "StoreRegistrasiRequest"
+            },
+            "StoreTagihanRequest": {
+                "type": "object",
+                "properties": {
+                    "registrasi_id": {
+                        "type": "integer"
+                    },
+                    "no_invoice": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "tanggal_invoice": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "total_biaya": {
+                        "type": "number",
+                        "minimum": 0
+                    },
+                    "deposit": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0
+                    },
+                    "biaya_yang_harus_dibayar": {
+                        "type": "number"
+                    },
+                    "terbilang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "primary_icd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "status_pembayaran": {
+                        "$ref": "#\/components\/schemas\/TagihanStatusPembayaran"
+                    },
+                    "dicetak_oleh": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tanggal_cetak": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "print_location": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "server_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "computer_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "items": {
+                        "type": "array",
+                        "description": "Items validation",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "kategori_layanan_id": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "tanggal_layanan": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                "deskripsi": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "harga_satuan": {
+                                    "type": "number",
+                                    "minimum": 0
+                                },
+                                "diskon": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "minimum": 0
+                                },
+                                "subtotal": {
+                                    "type": "number",
+                                    "minimum": 0
+                                }
+                            },
+                            "required": [
+                                "tanggal_layanan",
+                                "deskripsi",
+                                "jumlah",
+                                "harga_satuan",
+                                "subtotal"
+                            ]
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "registrasi_id",
+                    "no_invoice",
+                    "tanggal_invoice",
+                    "total_biaya",
+                    "biaya_yang_harus_dibayar",
+                    "items"
+                ],
+                "title": "StoreTagihanRequest"
+            },
+            "Tagihan": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "no_invoice": {
+                        "type": "string"
+                    },
+                    "registrasi_id": {
+                        "type": "integer"
+                    },
+                    "primary_icd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tanggal_invoice": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "total_biaya": {
+                        "type": "string"
+                    },
+                    "deposit": {
+                        "type": "string"
+                    },
+                    "biaya_yang_harus_dibayar": {
+                        "type": "string"
+                    },
+                    "terbilang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status_pembayaran": {
+                        "$ref": "#\/components\/schemas\/TagihanStatusPembayaran"
+                    },
+                    "dicetak_oleh": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tanggal_cetak": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "server_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "computer_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "print_location": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "no_invoice",
+                    "registrasi_id",
+                    "primary_icd",
+                    "tanggal_invoice",
+                    "total_biaya",
+                    "deposit",
+                    "biaya_yang_harus_dibayar",
+                    "terbilang",
+                    "status_pembayaran",
+                    "dicetak_oleh",
+                    "tanggal_cetak",
+                    "server_time",
+                    "computer_time",
+                    "print_location",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Tagihan"
+            },
+            "TagihanStatusPembayaran": {
+                "type": "string",
+                "enum": [
+                    "belum_dicetak",
+                    "belum_dibayar",
+                    "sudah_dibayar"
+                ],
+                "title": "TagihanStatusPembayaran"
+            },
+            "Tindakan": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "kode": {
+                        "type": "string"
+                    },
+                    "deskripsi": {
+                        "type": "string"
+                    },
+                    "tarif": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "kode",
+                    "deskripsi",
+                    "tarif",
+                    "is_active",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Tindakan"
+            },
+            "UpdateAnamnesaRequest": {
+                "type": "object",
+                "properties": {
+                    "dokter_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "poli_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "\u2705 PERBAIKAN: Sesuai dengan database (bukan doctor_id), validasi exists"
+                    },
+                    "registrasi_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "\u2705 TAMBAH: poli_id field"
+                    },
+                    "keluhan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\u2705 TAMBAH: registrasi_id field"
+                    },
+                    "tekanan_darah": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\u2705 PERBAIKAN: nullable untuk mendukung incomplete data"
+                    },
+                    "nadi": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "suhu": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pernapasan": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "berat_badan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tinggi_badan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "imt": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "lingkar_kepala": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "alat_bantu": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "prothesa": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cacat_tubuh": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "adl": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "resiko_jatuh": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "riwayat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "riwayat_alergi": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "jalan_nafas": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pola_nafas": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "hipertermia": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "nyeri_kronik": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "nyeri_akut": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "mual": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "gangguan_perfusi": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "gangguan_cairan": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "lainnya": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pemeriksaan_fisik": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "diagnosis": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "rencana_dan_terapi": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "\u2705 PERBAIKAN: nullable untuk mendukung incomplete data"
+                    },
+                    "pemeriksaan_penunjang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cara_berjalan": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "cara_berjalan2": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "menopang": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "risiko": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "nutrisi_bb": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "asup_makan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "strong_kids1": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "strong_kids2": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "strong_kids3": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "strong_kids4": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "kontrol": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "jenis_perawatan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "edukasi": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "edukasi_ket": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renc_usia_lanjut": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "renc_hmbtn_mobil": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "renc_layanan_medis": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "renc_tergnt_org": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "tanggal": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "title": "UpdateAnamnesaRequest"
+            },
+            "UpdateIcdPivotRequest": {
+                "type": "object",
+                "properties": {
+                    "icd_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "is_primary": {
+                        "type": "boolean"
+                    },
+                    "kasus": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    }
+                },
+                "required": [
+                    "is_primary"
+                ],
+                "title": "UpdateIcdPivotRequest"
+            },
+            "UpdatePasienRequest": {
+                "type": "object",
+                "properties": {
+                    "mrn": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "nama": {
+                        "type": "string",
+                        "maxLength": 255
+                    },
+                    "tanggal_lahir": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "jenis_kelamin": {
+                        "$ref": "#\/components\/schemas\/JenisKelaminPasien"
+                    },
+                    "alamat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "telepon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    }
+                },
+                "title": "UpdatePasienRequest"
+            },
+            "UpdateRegistrasiRequest": {
+                "type": "object",
+                "properties": {
+                    "no_reg": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "no_urut": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pasien_id": {
+                        "type": "integer"
+                    },
+                    "tgl_jam_reg": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "kode_poli": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "dokter_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "jenis_kunjungan": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "asal_pasien": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 100
+                    },
+                    "tipe_pasien": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "pasien_baru": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "pagi_sore": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 10
+                    },
+                    "is_cash": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "is_pribadi": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "eselon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "status": {
+                        "$ref": "#\/components\/schemas\/RegistrasiStatus"
+                    },
+                    "penanggung_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Penanggung Data",
+                        "maxLength": 50
+                    },
+                    "penanggung_nama": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "penanggung_no_pegawai": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "penanggung_alamat": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "penanggung_telepon": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 20
+                    }
+                },
+                "title": "UpdateRegistrasiRequest"
+            },
+            "UpdateTagihanRequest": {
+                "type": "object",
+                "properties": {
+                    "registrasi_id": {
+                        "type": "integer"
+                    },
+                    "no_invoice": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "tanggal_invoice": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "total_biaya": {
+                        "type": "number",
+                        "minimum": 0
+                    },
+                    "deposit": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0
+                    },
+                    "biaya_yang_harus_dibayar": {
+                        "type": "number"
+                    },
+                    "terbilang": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "primary_icd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 50
+                    },
+                    "status_pembayaran": {
+                        "$ref": "#\/components\/schemas\/TagihanStatusPembayaran"
+                    },
+                    "dicetak_oleh": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "tanggal_cetak": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "print_location": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    },
+                    "server_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "computer_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "items": {
+                        "type": "array",
+                        "description": "Items validation untuk edit",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "kategori_layanan_id": {
+                                    "type": "integer"
+                                },
+                                "deskripsi": {
+                                    "type": "string",
+                                    "maxLength": 255
+                                },
+                                "jumlah": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                "harga_satuan": {
+                                    "type": "number",
+                                    "minimum": 0
+                                },
+                                "diskon": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ],
+                                    "minimum": 0
+                                }
+                            }
+                        }
+                    }
+                },
+                "title": "UpdateTagihanRequest"
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "email_verified_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "two_factor_secret": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "two_factor_recovery_codes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "two_factor_confirmed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "email_verified_at",
+                    "created_at",
+                    "updated_at",
+                    "two_factor_secret",
+                    "two_factor_recovery_codes",
+                    "two_factor_confirmed_at"
+                ],
+                "title": "User"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application\/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application\/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application\/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

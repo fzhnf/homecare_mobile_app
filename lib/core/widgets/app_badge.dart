@@ -139,7 +139,7 @@ class AppBadge extends StatelessWidget {
 }
 
 /// Badge size variants.
-enum BadgeSize { sm, md }
+enum BadgeSize { sm, md, lg }
 
 /// Icon position in badge.
 enum BadgeIconPosition { start, end }
