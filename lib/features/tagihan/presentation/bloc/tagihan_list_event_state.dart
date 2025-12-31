@@ -11,11 +11,7 @@ abstract class TagihanEvent extends Equatable {
 
 /// Load tagihan list.
 class LoadTagihanListEvent extends TagihanEvent {
-  const LoadTagihanListEvent({
-    this.page = 1,
-    this.search,
-    this.status,
-  });
+  const LoadTagihanListEvent({this.page = 1, this.search, this.status});
 
   final int page;
   final String? search;

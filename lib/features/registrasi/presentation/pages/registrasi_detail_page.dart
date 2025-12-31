@@ -22,9 +22,9 @@ class RegistrasiDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => RegistrasiDetailBloc(
-        apiClient: context.read<ApiClient>(),
-      )..add(LoadRegistrasiDetailEvent(id: registrasiId)),
+      create: (context) =>
+          RegistrasiDetailBloc(apiClient: context.read<ApiClient>())
+            ..add(LoadRegistrasiDetailEvent(id: registrasiId)),
       child: const _RegistrasiDetailView(),
     );
   }
@@ -108,7 +108,11 @@ class _RegistrasiDetailView extends StatelessWidget {
     } else if (state is RegistrasiDetailError) {
       return _buildErrorState(context, state.message);
     } else if (state is RegistrasiDetailLoaded) {
-      return _buildContent(context, state.registrasi, state.isGeneratingTagihan);
+      return _buildContent(
+        context,
+        state.registrasi,
+        state.isGeneratingTagihan,
+      );
     } else if (state is TagihanGeneratedState) {
       return _buildContent(context, state.registrasi, false);
     }
@@ -122,10 +126,13 @@ class _RegistrasiDetailView extends StatelessWidget {
         children: [
           const StatsCardSkeleton(),
           const SizedBox(height: 16),
-          ...List.generate(4, (_) => const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: ListItemSkeleton(),
-          )),
+          ...List.generate(
+            4,
+            (_) => const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: ListItemSkeleton(),
+            ),
+          ),
         ],
       ),
     );
@@ -141,7 +148,7 @@ class _RegistrasiDetailView extends StatelessWidget {
             Icon(
               Icons.error_outline_rounded,
               size: 64,
-              color: AppColors.destructive.withValues(alpha:0.5),
+              color: AppColors.destructive.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             Text(
@@ -151,7 +158,9 @@ class _RegistrasiDetailView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               message,
-              style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.body.copyWith(
+                color: AppColors.mutedForeground,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -160,7 +169,11 @@ class _RegistrasiDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, Registrasi registrasi, bool isGeneratingTagihan) {
+  Widget _buildContent(
+    BuildContext context,
+    Registrasi registrasi,
+    bool isGeneratingTagihan,
+  ) {
     return SingleChildScrollView(
       padding: AppSpacing.pagePadding,
       child: Column(
@@ -191,15 +204,21 @@ class _RegistrasiDetailView extends StatelessWidget {
           ],
 
           // Tindakan List
-          if (registrasi.tindakanList != null && registrasi.tindakanList!.isNotEmpty) ...[
+          if (registrasi.tindakanList != null &&
+              registrasi.tindakanList!.isNotEmpty) ...[
             _buildTindakanCard(registrasi),
             const SizedBox(height: 16),
           ],
 
           // Generate Tagihan Button
           if (registrasi.status == RegistrasiStatus.belumDibuatTagihan ||
-              (registrasi.isReadyForBilling && registrasi.status == RegistrasiStatus.belumDiisi)) ...[
-            _buildGenerateTagihanButton(context, registrasi, isGeneratingTagihan),
+              (registrasi.isReadyForBilling &&
+                  registrasi.status == RegistrasiStatus.belumDiisi)) ...[
+            _buildGenerateTagihanButton(
+              context,
+              registrasi,
+              isGeneratingTagihan,
+            ),
             const SizedBox(height: 24),
           ],
         ],
@@ -222,12 +241,16 @@ class _RegistrasiDetailView extends StatelessWidget {
                     if (registrasi.pasien != null) ...[
                       Text(
                         registrasi.pasien!.nama,
-                        style: AppTypography.h2.copyWith(color: AppColors.foreground),
+                        style: AppTypography.h2.copyWith(
+                          color: AppColors.foreground,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'MRN: ${registrasi.pasien!.mrn}',
-                        style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+                        style: AppTypography.body.copyWith(
+                          color: AppColors.mutedForeground,
+                        ),
                       ),
                     ],
                   ],
@@ -294,7 +317,9 @@ class _RegistrasiDetailView extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.mutedForeground,
+                ),
               ),
               Text(
                 value,
@@ -330,14 +355,16 @@ class _RegistrasiDetailView extends StatelessWidget {
                   height: 24,
                   decoration: BoxDecoration(
                     color: req.isComplete
-                        ? AppColors.secondary.withValues(alpha:0.1)
+                        ? AppColors.secondary.withValues(alpha: 0.1)
                         : AppColors.muted,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     req.isComplete ? Icons.check_rounded : Icons.remove_rounded,
                     size: 16,
-                    color: req.isComplete ? AppColors.secondary : AppColors.mutedForeground,
+                    color: req.isComplete
+                        ? AppColors.secondary
+                        : AppColors.mutedForeground,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -345,8 +372,12 @@ class _RegistrasiDetailView extends StatelessWidget {
                   child: Text(
                     req.name,
                     style: AppTypography.body.copyWith(
-                      color: req.isComplete ? AppColors.foreground : AppColors.mutedForeground,
-                      decoration: req.isComplete ? TextDecoration.lineThrough : null,
+                      color: req.isComplete
+                          ? AppColors.foreground
+                          : AppColors.mutedForeground,
+                      decoration: req.isComplete
+                          ? TextDecoration.lineThrough
+                          : null,
                     ),
                   ),
                 ),
@@ -386,13 +417,17 @@ class _RegistrasiDetailView extends StatelessWidget {
             width: 100,
             child: Text(
               label,
-              style: AppTypography.bodySmall.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.mutedForeground,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: AppTypography.bodySmall.copyWith(color: AppColors.foreground),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.foreground,
+              ),
             ),
           ),
         ],
@@ -419,7 +454,9 @@ class _RegistrasiDetailView extends StatelessWidget {
           if (anamnesa.keluhan != null) ...[
             Text(
               'Keluhan',
-              style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.caption.copyWith(
+                color: AppColors.mutedForeground,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -432,7 +469,9 @@ class _RegistrasiDetailView extends StatelessWidget {
           ],
           Text(
             'Tanda Vital',
-            style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
+            style: AppTypography.caption.copyWith(
+              color: AppColors.mutedForeground,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
@@ -455,15 +494,22 @@ class _RegistrasiDetailView extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: isPrimary ? AppColors.primary.withValues(alpha:0.1) : AppColors.muted,
+                    color: isPrimary
+                        ? AppColors.primary.withValues(alpha: 0.1)
+                        : AppColors.muted,
                     borderRadius: AppRadius.borderRadiusSm,
                   ),
                   child: Text(
                     icd.kode,
                     style: AppTypography.caption.copyWith(
-                      color: isPrimary ? AppColors.primary : AppColors.foreground,
+                      color: isPrimary
+                          ? AppColors.primary
+                          : AppColors.foreground,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -472,7 +518,9 @@ class _RegistrasiDetailView extends StatelessWidget {
                 Expanded(
                   child: Text(
                     icd.nama,
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.foreground),
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.foreground,
+                    ),
                   ),
                 ),
                 if (isPrimary)
@@ -504,12 +552,16 @@ class _RegistrasiDetailView extends StatelessWidget {
                     children: [
                       Text(
                         tindakan.deskripsi,
-                        style: AppTypography.bodySmall.copyWith(color: AppColors.foreground),
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.foreground,
+                        ),
                       ),
                       if (tindakan.pivot != null)
                         Text(
                           '${tindakan.pivot!.jumlah}x @ ${tindakan.formattedTarif}',
-                          style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColors.mutedForeground,
+                          ),
                         ),
                     ],
                   ),
@@ -530,7 +582,11 @@ class _RegistrasiDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildGenerateTagihanButton(BuildContext context, Registrasi registrasi, bool isLoading) {
+  Widget _buildGenerateTagihanButton(
+    BuildContext context,
+    Registrasi registrasi,
+    bool isLoading,
+  ) {
     return AppButton(
       onPressed: isLoading
           ? null

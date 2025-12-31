@@ -20,9 +20,9 @@ class RegistrasiListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => RegistrasiListBloc(
-        apiClient: context.read<ApiClient>(),
-      )..add(const LoadRegistrasiListEvent()),
+      create: (context) =>
+          RegistrasiListBloc(apiClient: context.read<ApiClient>())
+            ..add(const LoadRegistrasiListEvent()),
       child: const _RegistrasiListView(),
     );
   }
@@ -78,7 +78,9 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
-                context.read<RegistrasiListBloc>().add(const RefreshRegistrasiListEvent());
+                context.read<RegistrasiListBloc>().add(
+                  const RefreshRegistrasiListEvent(),
+                );
               },
               child: BlocBuilder<RegistrasiListBloc, RegistrasiState>(
                 builder: (context, state) {
@@ -110,7 +112,9 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
             controller: _searchController,
             hint: 'Cari No. Registrasi, Nama Pasien...',
             onChanged: (value) {
-              context.read<RegistrasiListBloc>().add(SearchRegistrasiEvent(query: value));
+              context.read<RegistrasiListBloc>().add(
+                SearchRegistrasiEvent(query: value),
+              );
             },
           ),
           const SizedBox(height: 12),
@@ -121,10 +125,12 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
               children: [
                 _buildStatusChip(null, 'Semua'),
                 const SizedBox(width: 8),
-                ...RegistrasiStatus.values.map((status) => Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _buildStatusChip(status, status.label),
-                )),
+                ...RegistrasiStatus.values.map(
+                  (status) => Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _buildStatusChip(status, status.label),
+                  ),
+                ),
               ],
             ),
           ),
@@ -140,10 +146,12 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
       selected: isSelected,
       onSelected: (selected) {
         setState(() => _selectedStatus = selected ? status : null);
-        context.read<RegistrasiListBloc>().add(FilterByStatusEvent(status: _selectedStatus));
+        context.read<RegistrasiListBloc>().add(
+          FilterByStatusEvent(status: _selectedStatus),
+        );
       },
       backgroundColor: AppColors.muted,
-      selectedColor: AppColors.primary.withValues(alpha:0.2),
+      selectedColor: AppColors.primary.withValues(alpha: 0.2),
       labelStyle: TextStyle(
         color: isSelected ? AppColors.primary : AppColors.mutedForeground,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
@@ -175,7 +183,7 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
             Icon(
               Icons.error_outline_rounded,
               size: 64,
-              color: AppColors.destructive.withValues(alpha:0.5),
+              color: AppColors.destructive.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             Text(
@@ -185,13 +193,17 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
             const SizedBox(height: 8),
             Text(
               message,
-              style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.body.copyWith(
+                color: AppColors.mutedForeground,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               onPressed: () {
-                context.read<RegistrasiListBloc>().add(const LoadRegistrasiListEvent());
+                context.read<RegistrasiListBloc>().add(
+                  const LoadRegistrasiListEvent(),
+                );
               },
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Coba Lagi'),
@@ -211,7 +223,7 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
             Icon(
               Icons.assignment_outlined,
               size: 64,
-              color: AppColors.mutedForeground.withValues(alpha:0.3),
+              color: AppColors.mutedForeground.withValues(alpha: 0.3),
             ),
             const SizedBox(height: 16),
             Text(
@@ -223,7 +235,9 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
               state.search != null
                   ? 'Tidak ditemukan hasil untuk "${state.search}"'
                   : 'Belum ada data registrasi',
-              style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.body.copyWith(
+                color: AppColors.mutedForeground,
+              ),
             ),
           ],
         ),
@@ -264,10 +278,7 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
 
 /// Registrasi list item widget.
 class _RegistrasiListItem extends StatelessWidget {
-  const _RegistrasiListItem({
-    required this.registrasi,
-    required this.onTap,
-  });
+  const _RegistrasiListItem({required this.registrasi, required this.onTap});
 
   final Registrasi registrasi;
   final VoidCallback onTap;
@@ -276,9 +287,7 @@ class _RegistrasiListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.borderRadiusLg,
-      ),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.borderRadiusLg),
       child: InkWell(
         onTap: onTap,
         borderRadius: AppRadius.borderRadiusLg,
@@ -351,7 +360,7 @@ class _RegistrasiListItem extends StatelessWidget {
               ),
 
               // Billing requirements progress
-              if (!registrasi.isReadyForBilling && 
+              if (!registrasi.isReadyForBilling &&
                   registrasi.status != RegistrasiStatus.selesai &&
                   registrasi.status != RegistrasiStatus.batal) ...[
                 const SizedBox(height: 12),
@@ -384,7 +393,9 @@ class _RegistrasiListItem extends StatelessWidget {
             Text(
               '$completed/$total',
               style: AppTypography.caption.copyWith(
-                color: progress < 1 ? AppColors.statusPending : AppColors.secondary,
+                color: progress < 1
+                    ? AppColors.statusPending
+                    : AppColors.secondary,
                 fontWeight: FontWeight.w600,
               ),
             ),

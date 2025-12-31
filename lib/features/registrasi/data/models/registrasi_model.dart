@@ -64,10 +64,12 @@ class RegistrasiModel extends Registrasi {
           ? int.tryParse(json['dokter_id'] as String)
           : json['dokter_id'] as int?,
       // Handle potential String '1'/'0', int 1/0, or boolean
-      isCash: json['is_cash'] == true ||
+      isCash:
+          json['is_cash'] == true ||
           json['is_cash'] == 1 ||
           json['is_cash'] == '1',
-      isPribadi: json['is_pribadi'] == true ||
+      isPribadi:
+          json['is_pribadi'] == true ||
           json['is_pribadi'] == 1 ||
           json['is_pribadi'] == '1',
       kodePoli: json['kode_poli'] as String?,
@@ -76,7 +78,8 @@ class RegistrasiModel extends Registrasi {
           ? int.tryParse(json['no_urut'] as String)
           : json['no_urut'] as int?,
       pagiSore: json['pagi_sore'] as String?,
-      pasienBaru: json['pasien_baru'] == true ||
+      pasienBaru:
+          json['pasien_baru'] == true ||
           json['pasien_baru'] == 1 ||
           json['pasien_baru'] == '1',
       // Relationships

@@ -11,11 +11,7 @@ abstract class RegistrasiEvent extends Equatable {
 
 /// Load registrasi list.
 class LoadRegistrasiListEvent extends RegistrasiEvent {
-  const LoadRegistrasiListEvent({
-    this.page = 1,
-    this.search,
-    this.status,
-  });
+  const LoadRegistrasiListEvent({this.page = 1, this.search, this.status});
 
   final int page;
   final String? search;

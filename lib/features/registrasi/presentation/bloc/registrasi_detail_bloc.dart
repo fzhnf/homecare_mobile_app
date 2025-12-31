@@ -5,8 +5,10 @@ import '../../data/models/registrasi_model.dart';
 import 'registrasi_detail_event_state.dart';
 
 /// Registrasi detail BLoC.
-class RegistrasiDetailBloc extends Bloc<RegistrasiDetailEvent, RegistrasiDetailState> {
-  RegistrasiDetailBloc({required this.apiClient}) : super(const RegistrasiDetailInitial()) {
+class RegistrasiDetailBloc
+    extends Bloc<RegistrasiDetailEvent, RegistrasiDetailState> {
+  RegistrasiDetailBloc({required this.apiClient})
+    : super(const RegistrasiDetailInitial()) {
     on<LoadRegistrasiDetailEvent>(_onLoad);
     on<RefreshRegistrasiDetailEvent>(_onRefresh);
     on<GenerateTagihanEvent>(_onGenerateTagihan);
@@ -52,13 +54,13 @@ class RegistrasiDetailBloc extends Bloc<RegistrasiDetailEvent, RegistrasiDetailS
           ApiEndpoints.registrasiDetail(event.registrasiId),
         );
         final detailData = detailResponse.data as Map<String, dynamic>;
-        final registrasiData = detailData['registrasi'] as Map<String, dynamic>? ?? detailData;
+        final registrasiData =
+            detailData['registrasi'] as Map<String, dynamic>? ?? detailData;
         final registrasi = RegistrasiModel.fromJson(registrasiData);
 
-        emit(TagihanGeneratedState(
-          registrasi: registrasi,
-          tagihanId: tagihanId,
-        ));
+        emit(
+          TagihanGeneratedState(registrasi: registrasi, tagihanId: tagihanId),
+        );
       } else {
         emit(currentState.copyWith(isGeneratingTagihan: false));
       }
@@ -73,7 +75,8 @@ class RegistrasiDetailBloc extends Bloc<RegistrasiDetailEvent, RegistrasiDetailS
       final response = await apiClient.get(ApiEndpoints.registrasiDetail(id));
       final responseData = response.data as Map<String, dynamic>;
       // The API nests registrasi data under 'registrasi' key
-      final registrasiData = responseData['registrasi'] as Map<String, dynamic>? ?? responseData;
+      final registrasiData =
+          responseData['registrasi'] as Map<String, dynamic>? ?? responseData;
       final registrasi = RegistrasiModel.fromJson(registrasiData);
       emit(RegistrasiDetailLoaded(registrasi: registrasi));
     } catch (e) {

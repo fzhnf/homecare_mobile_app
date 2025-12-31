@@ -41,7 +41,9 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
     Emitter<TagihanState> emit,
   ) async {
     final currentState = state;
-    if (currentState is! TagihanLoaded || !currentState.hasMore || currentState.isLoadingMore) {
+    if (currentState is! TagihanLoaded ||
+        !currentState.hasMore ||
+        currentState.isLoadingMore) {
       return;
     }
 
@@ -73,10 +75,7 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
     bool append = false,
   }) async {
     try {
-      final queryParams = <String, dynamic>{
-        'page': page,
-        'per_page': 15,
-      };
+      final queryParams = <String, dynamic>{'page': page, 'per_page': 15};
 
       if (_currentSearch != null && _currentSearch!.isNotEmpty) {
         queryParams['search'] = _currentSearch;
@@ -93,7 +92,8 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
 
       final responseData = response.data as Map<String, dynamic>;
       // The API nests pagination data under 'tagihan' key
-      final data = responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
+      final data =
+          responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
       final items = (data['data'] as List<dynamic>? ?? [])
           .map((e) => TagihanModel.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -103,21 +103,25 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
 
       if (append && state is TagihanLoaded) {
         final currentState = state as TagihanLoaded;
-        emit(TagihanLoaded(
-          tagihanList: [...currentState.tagihanList, ...items],
-          currentPage: currentPage,
-          lastPage: lastPage,
-          search: _currentSearch,
-          statusFilter: _currentStatus,
-        ));
+        emit(
+          TagihanLoaded(
+            tagihanList: [...currentState.tagihanList, ...items],
+            currentPage: currentPage,
+            lastPage: lastPage,
+            search: _currentSearch,
+            statusFilter: _currentStatus,
+          ),
+        );
       } else {
-        emit(TagihanLoaded(
-          tagihanList: items,
-          currentPage: currentPage,
-          lastPage: lastPage,
-          search: _currentSearch,
-          statusFilter: _currentStatus,
-        ));
+        emit(
+          TagihanLoaded(
+            tagihanList: items,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            search: _currentSearch,
+            statusFilter: _currentStatus,
+          ),
+        );
       }
     } catch (e) {
       final message = e.toString().replaceAll('Exception: ', '');

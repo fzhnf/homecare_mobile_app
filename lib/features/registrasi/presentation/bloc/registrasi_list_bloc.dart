@@ -7,7 +7,8 @@ import 'registrasi_list_event_state.dart';
 
 /// Registrasi list BLoC.
 class RegistrasiListBloc extends Bloc<RegistrasiEvent, RegistrasiState> {
-  RegistrasiListBloc({required this.apiClient}) : super(const RegistrasiInitial()) {
+  RegistrasiListBloc({required this.apiClient})
+    : super(const RegistrasiInitial()) {
     on<LoadRegistrasiListEvent>(_onLoad);
     on<RefreshRegistrasiListEvent>(_onRefresh);
     on<LoadMoreRegistrasiEvent>(_onLoadMore);
@@ -41,7 +42,9 @@ class RegistrasiListBloc extends Bloc<RegistrasiEvent, RegistrasiState> {
     Emitter<RegistrasiState> emit,
   ) async {
     final currentState = state;
-    if (currentState is! RegistrasiLoaded || !currentState.hasMore || currentState.isLoadingMore) {
+    if (currentState is! RegistrasiLoaded ||
+        !currentState.hasMore ||
+        currentState.isLoadingMore) {
       return;
     }
 
@@ -73,10 +76,7 @@ class RegistrasiListBloc extends Bloc<RegistrasiEvent, RegistrasiState> {
     bool append = false,
   }) async {
     try {
-      final queryParams = <String, dynamic>{
-        'page': page,
-        'per_page': 15,
-      };
+      final queryParams = <String, dynamic>{'page': page, 'per_page': 15};
 
       if (_currentSearch != null && _currentSearch!.isNotEmpty) {
         queryParams['search'] = _currentSearch;
@@ -93,7 +93,8 @@ class RegistrasiListBloc extends Bloc<RegistrasiEvent, RegistrasiState> {
 
       final responseData = response.data as Map<String, dynamic>;
       // The API nests pagination data under 'registrasi' key
-      final data = responseData['registrasi'] as Map<String, dynamic>? ?? responseData;
+      final data =
+          responseData['registrasi'] as Map<String, dynamic>? ?? responseData;
       final items = (data['data'] as List<dynamic>? ?? [])
           .map((e) => RegistrasiModel.fromJson(e as Map<String, dynamic>))
           .toList();
@@ -103,21 +104,25 @@ class RegistrasiListBloc extends Bloc<RegistrasiEvent, RegistrasiState> {
 
       if (append && state is RegistrasiLoaded) {
         final currentState = state as RegistrasiLoaded;
-        emit(RegistrasiLoaded(
-          registrasiList: [...currentState.registrasiList, ...items],
-          currentPage: currentPage,
-          lastPage: lastPage,
-          search: _currentSearch,
-          statusFilter: _currentStatus,
-        ));
+        emit(
+          RegistrasiLoaded(
+            registrasiList: [...currentState.registrasiList, ...items],
+            currentPage: currentPage,
+            lastPage: lastPage,
+            search: _currentSearch,
+            statusFilter: _currentStatus,
+          ),
+        );
       } else {
-        emit(RegistrasiLoaded(
-          registrasiList: items,
-          currentPage: currentPage,
-          lastPage: lastPage,
-          search: _currentSearch,
-          statusFilter: _currentStatus,
-        ));
+        emit(
+          RegistrasiLoaded(
+            registrasiList: items,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            search: _currentSearch,
+            statusFilter: _currentStatus,
+          ),
+        );
       }
     } catch (e) {
       final message = e.toString().replaceAll('Exception: ', '');

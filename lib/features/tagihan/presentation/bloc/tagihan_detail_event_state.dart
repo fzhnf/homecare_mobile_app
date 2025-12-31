@@ -69,10 +69,7 @@ class TagihanDetailLoading extends TagihanDetailState {
 
 /// Loaded state with detail data.
 class TagihanDetailLoaded extends TagihanDetailState {
-  const TagihanDetailLoaded({
-    required this.tagihan,
-    this.isProcessing = false,
-  });
+  const TagihanDetailLoaded({required this.tagihan, this.isProcessing = false});
 
   final Tagihan tagihan;
   final bool isProcessing;
@@ -80,10 +77,7 @@ class TagihanDetailLoaded extends TagihanDetailState {
   @override
   List<Object?> get props => [tagihan, isProcessing];
 
-  TagihanDetailLoaded copyWith({
-    Tagihan? tagihan,
-    bool? isProcessing,
-  }) {
+  TagihanDetailLoaded copyWith({Tagihan? tagihan, bool? isProcessing}) {
     return TagihanDetailLoaded(
       tagihan: tagihan ?? this.tagihan,
       isProcessing: isProcessing ?? this.isProcessing,

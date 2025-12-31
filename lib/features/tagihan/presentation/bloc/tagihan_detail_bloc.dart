@@ -6,7 +6,8 @@ import 'tagihan_detail_event_state.dart';
 
 /// Tagihan detail BLoC.
 class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
-  TagihanDetailBloc({required this.apiClient}) : super(const TagihanDetailInitial()) {
+  TagihanDetailBloc({required this.apiClient})
+    : super(const TagihanDetailInitial()) {
     on<LoadTagihanDetailEvent>(_onLoad);
     on<RefreshTagihanDetailEvent>(_onRefresh);
     on<MarkAsPaidEvent>(_onMarkAsPaid);
@@ -47,7 +48,8 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
         ApiEndpoints.tagihanDetail(event.tagihanId),
       );
       final responseData = response.data as Map<String, dynamic>;
-      final tagihanData = responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
+      final tagihanData =
+          responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
       final tagihan = TagihanModel.fromJson(tagihanData);
 
       emit(PaymentMarkedState(tagihan: tagihan));
@@ -85,7 +87,8 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
       final response = await apiClient.get(ApiEndpoints.tagihanDetail(id));
       final responseData = response.data as Map<String, dynamic>;
       // The API nests tagihan data under 'tagihan' key
-      final tagihanData = responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
+      final tagihanData =
+          responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
       final tagihan = TagihanModel.fromJson(tagihanData);
       emit(TagihanDetailLoaded(tagihan: tagihan));
     } catch (e) {

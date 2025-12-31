@@ -22,9 +22,9 @@ class TagihanDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => TagihanDetailBloc(
-        apiClient: context.read<ApiClient>(),
-      )..add(LoadTagihanDetailEvent(id: tagihanId)),
+      create: (context) =>
+          TagihanDetailBloc(apiClient: context.read<ApiClient>())
+            ..add(LoadTagihanDetailEvent(id: tagihanId)),
       child: const _TagihanDetailView(),
     );
   }
@@ -131,10 +131,13 @@ class _TagihanDetailView extends StatelessWidget {
         children: [
           const StatsCardSkeleton(),
           const SizedBox(height: 16),
-          ...List.generate(4, (_) => const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: ListItemSkeleton(),
-          )),
+          ...List.generate(
+            4,
+            (_) => const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: ListItemSkeleton(),
+            ),
+          ),
         ],
       ),
     );
@@ -150,7 +153,7 @@ class _TagihanDetailView extends StatelessWidget {
             Icon(
               Icons.error_outline_rounded,
               size: 64,
-              color: AppColors.destructive.withValues(alpha:0.5),
+              color: AppColors.destructive.withValues(alpha: 0.5),
             ),
             const SizedBox(height: 16),
             Text(
@@ -160,7 +163,9 @@ class _TagihanDetailView extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               message,
-              style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.body.copyWith(
+                color: AppColors.mutedForeground,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -169,7 +174,11 @@ class _TagihanDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, Tagihan tagihan, bool isProcessing) {
+  Widget _buildContent(
+    BuildContext context,
+    Tagihan tagihan,
+    bool isProcessing,
+  ) {
     return SingleChildScrollView(
       padding: AppSpacing.pagePadding,
       child: Column(
@@ -219,12 +228,16 @@ class _TagihanDetailView extends StatelessWidget {
                   children: [
                     Text(
                       tagihan.noInvoice,
-                      style: AppTypography.h2.copyWith(color: AppColors.foreground),
+                      style: AppTypography.h2.copyWith(
+                        color: AppColors.foreground,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Tanggal: ${Formatters.formatDate(tagihan.tanggalInvoice)}',
-                      style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+                      style: AppTypography.body.copyWith(
+                        color: AppColors.mutedForeground,
+                      ),
                     ),
                   ],
                 ),
@@ -238,11 +251,17 @@ class _TagihanDetailView extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.print_rounded, size: 16, color: AppColors.mutedForeground),
+                const Icon(
+                  Icons.print_rounded,
+                  size: 16,
+                  color: AppColors.mutedForeground,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   'Dicetak: ${Formatters.formatDateTime(tagihan.tanggalCetak)}',
-                  style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.mutedForeground,
+                  ),
                 ),
               ],
             ),
@@ -258,15 +277,15 @@ class _TagihanDetailView extends StatelessWidget {
 
     switch (status) {
       case StatusPembayaran.sudahDibayar:
-        backgroundColor = AppColors.secondary.withValues(alpha:0.1);
+        backgroundColor = AppColors.secondary.withValues(alpha: 0.1);
         foregroundColor = AppColors.secondary;
         break;
       case StatusPembayaran.belumDibayar:
-        backgroundColor = AppColors.statusPending.withValues(alpha:0.1);
+        backgroundColor = AppColors.statusPending.withValues(alpha: 0.1);
         foregroundColor = AppColors.statusPending;
         break;
       case StatusPembayaran.batal:
-        backgroundColor = AppColors.destructive.withValues(alpha:0.1);
+        backgroundColor = AppColors.destructive.withValues(alpha: 0.1);
         foregroundColor = AppColors.destructive;
         break;
       default:
@@ -302,7 +321,10 @@ class _TagihanDetailView extends StatelessWidget {
           ],
           _buildDetailRow('No. Registrasi', reg.noReg),
           _buildDetailRow('Jenis Kunjungan', reg.jenisKunjungan),
-          _buildDetailRow('Tanggal Layanan', Formatters.formatDate(reg.tglJamReg)),
+          _buildDetailRow(
+            'Tanggal Layanan',
+            Formatters.formatDate(reg.tglJamReg),
+          ),
         ],
       ),
     );
@@ -318,13 +340,17 @@ class _TagihanDetailView extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: AppTypography.bodySmall.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.mutedForeground,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: AppTypography.bodySmall.copyWith(color: AppColors.foreground),
+              style: AppTypography.bodySmall.copyWith(
+                color: AppColors.foreground,
+              ),
             ),
           ),
         ],
@@ -378,38 +404,44 @@ class _TagihanDetailView extends StatelessWidget {
           ),
           const Divider(),
           // Items
-          ...tagihan.items!.map((item) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    item.deskripsi,
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.foreground),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    '${item.jumlah}',
-                    style: AppTypography.bodySmall.copyWith(color: AppColors.foreground),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    item.formattedSubtotal,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.foreground,
-                      fontWeight: FontWeight.w500,
+          ...tagihan.items!.map(
+            (item) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Text(
+                      item.deskripsi,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.foreground,
+                      ),
                     ),
-                    textAlign: TextAlign.right,
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Text(
+                      '${item.jumlah}',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.foreground,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      item.formattedSubtotal,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: AppColors.foreground,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          )),
+          ),
         ],
       ),
     );
@@ -422,9 +454,17 @@ class _TagihanDetailView extends StatelessWidget {
         children: [
           _buildTotalRow('Total Biaya', tagihan.formattedTotal, isTotal: false),
           if (tagihan.deposit > 0)
-            _buildTotalRow('Deposit', 'Rp ${Formatters.formatNumber(tagihan.deposit)}', isTotal: false),
+            _buildTotalRow(
+              'Deposit',
+              'Rp ${Formatters.formatNumber(tagihan.deposit)}',
+              isTotal: false,
+            ),
           const Divider(),
-          _buildTotalRow('Jumlah Dibayar', tagihan.formattedAmountDue, isTotal: true),
+          _buildTotalRow(
+            'Jumlah Dibayar',
+            tagihan.formattedAmountDue,
+            isTotal: true,
+          ),
           if (tagihan.terbilang != null) ...[
             const SizedBox(height: 8),
             Text(
@@ -466,7 +506,11 @@ class _TagihanDetailView extends StatelessWidget {
     );
   }
 
-  Widget _buildMarkAsPaidButton(BuildContext context, Tagihan tagihan, bool isLoading) {
+  Widget _buildMarkAsPaidButton(
+    BuildContext context,
+    Tagihan tagihan,
+    bool isLoading,
+  ) {
     return AppButton(
       onPressed: isLoading
           ? null
