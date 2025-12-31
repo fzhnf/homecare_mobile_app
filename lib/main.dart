@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/network/api_client.dart';
@@ -9,6 +10,9 @@ import 'core/network/api_client.dart';
 void main() async {
   // Ensure Flutter is initialized
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize locale data for Indonesian formatting
+  await initializeDateFormatting('id_ID', null);
 
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
