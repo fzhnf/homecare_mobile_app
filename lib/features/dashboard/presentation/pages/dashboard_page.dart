@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
+import '../widgets/widgets.dart';
 
 /// Dashboard page - main home screen after login.
 class DashboardPage extends StatefulWidget {
@@ -166,6 +167,10 @@ class _DashboardPageState extends State<DashboardPage> {
           _buildStatsSection(),
           const SizedBox(height: 24),
 
+          // Charts Section
+          _buildChartsSection(),
+          const SizedBox(height: 24),
+
           // Quick Actions
           _buildQuickActionsSection(),
           const SizedBox(height: 24),
@@ -301,6 +306,74 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
       ],
     );
+  }
+
+  Widget _buildChartsSection() {
+    final trendData = _stats?['trend'] as List<dynamic>? ?? [];
+    final statusData = _stats?['status_distribution'] as List<dynamic>? ?? [];
+
+    // Convert trend data to chart format
+    final chartTrendData = trendData
+        .map((item) {
+          if (item is Map<String, dynamic>) {
+            return item;
+          }
+          return <String, dynamic>{};
+        })
+        .where((item) => item.isNotEmpty)
+        .toList();
+
+    // Convert status data to chart format with labels
+    final chartStatusData = statusData
+        .map((item) {
+          if (item is Map<String, dynamic>) {
+            return {
+              'status': item['status'] ?? '',
+              'label': _getStatusLabel(item['status'] as String? ?? ''),
+              'count': item['count'] ?? 0,
+            };
+          }
+          return <String, dynamic>{};
+        })
+        .where((item) => item.isNotEmpty)
+        .toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Analitik',
+          style: AppTypography.h3.copyWith(color: AppColors.foreground),
+        ),
+        const SizedBox(height: 12),
+        RegistrationTrendChart(
+          data: chartTrendData.cast<Map<String, dynamic>>(),
+          height: 220,
+        ),
+        const SizedBox(height: 16),
+        StatusDistributionChart(
+          data: chartStatusData.cast<Map<String, dynamic>>(),
+          height: 200,
+        ),
+      ],
+    );
+  }
+
+  String _getStatusLabel(String status) {
+    switch (status) {
+      case 'perlu_persetujuan':
+        return 'Perlu Persetujuan';
+      case 'belum_diisi':
+        return 'Belum Diisi';
+      case 'belum_dibuat_tagihan':
+        return 'Belum Dibuat Tagihan';
+      case 'selesai':
+        return 'Selesai';
+      case 'batal':
+        return 'Batal';
+      default:
+        return status;
+    }
   }
 
   Widget _buildQuickActionsSection() {
