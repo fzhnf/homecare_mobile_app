@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:homecare_mobile_app/features/anamnesa/presentation/pages/anamnesa_form_page.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -191,11 +192,12 @@ class _RegistrasiDetailView extends StatelessWidget {
           _buildDetailsCard(registrasi),
           const SizedBox(height: 16),
 
-          // Anamnesa Summary
-          if (registrasi.anamnesa != null) ...[
-            _buildAnamnesaCard(registrasi),
-            const SizedBox(height: 16),
-          ],
+          // Anamnesa Section
+          if (registrasi.anamnesa != null)
+            _buildAnamnesaCard(context, registrasi)
+          else
+            _buildAddAnamnesaCard(context, registrasi),
+          const SizedBox(height: 16),
 
           // ICD List
           if (registrasi.icdList != null && registrasi.icdList!.isNotEmpty) ...[
@@ -224,6 +226,103 @@ class _RegistrasiDetailView extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _buildAddAnamnesaCard(BuildContext context, Registrasi registrasi) {
+    return AppCard(
+      title: 'Anamnesa',
+      content: Column(
+        children: [
+          const Text(
+            'Belum ada data anamnesa.',
+            style: TextStyle(color: AppColors.mutedForeground),
+          ),
+          const SizedBox(height: 12),
+          AppButton(
+            onPressed: () => _navigateToAnamnesaForm(context, registrasi),
+            fullWidth: true,
+            icon: Icons.add_rounded,
+            child: const Text('Buat Anamnesa'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAnamnesaCard(BuildContext context, Registrasi registrasi) {
+    final anamnesa = registrasi.anamnesa!;
+    return GestureDetector(
+      onTap: () => _navigateToAnamnesaForm(context, registrasi),
+      child: AppCard(
+        titleWidget: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Anamnesa',
+              style: AppTypography.h3.copyWith(color: AppColors.cardForeground),
+            ),
+            Icon(
+              Icons.edit_rounded,
+              size: 20,
+              color: AppColors.mutedForeground,
+            ),
+          ],
+        ),
+        content: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (anamnesa.keluhan != null) ...[
+              Text(
+                'Keluhan',
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.mutedForeground,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                anamnesa.keluhan!,
+                style: AppTypography.body.copyWith(color: AppColors.foreground),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 12),
+            ],
+            Text(
+              'Tanda Vital',
+              style: AppTypography.caption.copyWith(
+                color: AppColors.mutedForeground,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              anamnesa.vitalSignsSummary,
+              style: AppTypography.body.copyWith(color: AppColors.foreground),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _navigateToAnamnesaForm(
+    BuildContext context,
+    Registrasi registrasi,
+  ) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AnamnesaFormPage(
+          registrasiId: registrasi.id,
+          anamnesa: registrasi.anamnesa,
+        ),
+      ),
+    );
+
+    if (result == true && context.mounted) {
+      context.read<RegistrasiDetailBloc>().add(
+        RefreshRegistrasiDetailEvent(id: registrasi.id),
+      );
+    }
   }
 
   Widget _buildHeaderCard(Registrasi registrasi) {
@@ -429,54 +528,6 @@ class _RegistrasiDetailView extends StatelessWidget {
                 color: AppColors.foreground,
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAnamnesaCard(Registrasi registrasi) {
-    final anamnesa = registrasi.anamnesa!;
-    return AppCard(
-      titleWidget: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Anamnesa',
-            style: AppTypography.h3.copyWith(color: AppColors.cardForeground),
-          ),
-          Icon(Icons.chevron_right_rounded, color: AppColors.mutedForeground),
-        ],
-      ),
-      content: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (anamnesa.keluhan != null) ...[
-            Text(
-              'Keluhan',
-              style: AppTypography.caption.copyWith(
-                color: AppColors.mutedForeground,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              anamnesa.keluhan!,
-              style: AppTypography.body.copyWith(color: AppColors.foreground),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            'Tanda Vital',
-            style: AppTypography.caption.copyWith(
-              color: AppColors.mutedForeground,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            anamnesa.vitalSignsSummary,
-            style: AppTypography.body.copyWith(color: AppColors.foreground),
           ),
         ],
       ),
