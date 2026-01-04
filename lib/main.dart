@@ -38,7 +38,7 @@ void main() async {
     prefs: prefs,
     // TODO: Update with your actual API URL
     baseUrl: 'http://10.0.2.2:8000/api/v1',
-    enableLogging: true, // Set to false in production
+    enableLogging: false, // Set to false in production
   );
 
   // Run the app with dependencies
