@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/registrasi.dart';
 
@@ -39,6 +40,17 @@ class GenerateTagihanEvent extends RegistrasiDetailEvent {
   List<Object?> get props => [registrasiId];
 }
 
+/// Upload consent form.
+class UploadConsentEvent extends RegistrasiDetailEvent {
+  const UploadConsentEvent({required this.registrasiId, required this.file});
+
+  final int registrasiId;
+  final File file;
+
+  @override
+  List<Object?> get props => [registrasiId, file];
+}
+
 /// Registrasi detail states.
 abstract class RegistrasiDetailState extends Equatable {
   const RegistrasiDetailState();
@@ -62,21 +74,25 @@ class RegistrasiDetailLoaded extends RegistrasiDetailState {
   const RegistrasiDetailLoaded({
     required this.registrasi,
     this.isGeneratingTagihan = false,
+    this.isUploadingConsent = false,
   });
 
   final Registrasi registrasi;
   final bool isGeneratingTagihan;
+  final bool isUploadingConsent;
 
   @override
-  List<Object?> get props => [registrasi, isGeneratingTagihan];
+  List<Object?> get props => [registrasi, isGeneratingTagihan, isUploadingConsent];
 
   RegistrasiDetailLoaded copyWith({
     Registrasi? registrasi,
     bool? isGeneratingTagihan,
+    bool? isUploadingConsent,
   }) {
     return RegistrasiDetailLoaded(
       registrasi: registrasi ?? this.registrasi,
       isGeneratingTagihan: isGeneratingTagihan ?? this.isGeneratingTagihan,
+      isUploadingConsent: isUploadingConsent ?? this.isUploadingConsent,
     );
   }
 }

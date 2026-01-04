@@ -41,6 +41,17 @@ class FilterByStatusEvent extends RegistrasiEvent {
   List<Object?> get props => [status];
 }
 
+/// Filter by period.
+class FilterByPeriodEvent extends RegistrasiEvent {
+  const FilterByPeriodEvent({this.period});
+
+  final String? period; // 'today', '7days', '30days', 'this_month', 'last_month', 'this_year'
+
+  @override
+  List<Object?> get props => [period];
+}
+
+
 /// Search registrasi.
 class SearchRegistrasiEvent extends RegistrasiEvent {
   const SearchRegistrasiEvent({required this.query});
@@ -75,16 +86,20 @@ class RegistrasiLoaded extends RegistrasiState {
     required this.registrasiList,
     required this.currentPage,
     required this.lastPage,
+    required this.total,
     this.search,
     this.statusFilter,
+    this.periodFilter,
     this.isLoadingMore = false,
   });
 
   final List<Registrasi> registrasiList;
   final int currentPage;
   final int lastPage;
+  final int total;
   final String? search;
   final RegistrasiStatus? statusFilter;
+  final String? periodFilter; // 'today', '7days', '30days', 'this_month', 'last_month', 'this_year'
   final bool isLoadingMore;
 
   @override
@@ -92,8 +107,10 @@ class RegistrasiLoaded extends RegistrasiState {
     registrasiList,
     currentPage,
     lastPage,
+    total,
     search,
     statusFilter,
+    periodFilter,
     isLoadingMore,
   ];
 
@@ -103,20 +120,25 @@ class RegistrasiLoaded extends RegistrasiState {
     List<Registrasi>? registrasiList,
     int? currentPage,
     int? lastPage,
+    int? total,
     String? search,
     RegistrasiStatus? statusFilter,
+    String? periodFilter,
     bool? isLoadingMore,
   }) {
     return RegistrasiLoaded(
       registrasiList: registrasiList ?? this.registrasiList,
       currentPage: currentPage ?? this.currentPage,
       lastPage: lastPage ?? this.lastPage,
+      total: total ?? this.total,
       search: search ?? this.search,
       statusFilter: statusFilter,
+      periodFilter: periodFilter,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }
 }
+
 
 /// Error state.
 class RegistrasiError extends RegistrasiState {

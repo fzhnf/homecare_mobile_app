@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/registrasi_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_decorations.dart';
-import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/app_badge.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/utils/formatters.dart';
@@ -21,15 +20,27 @@ class RegistrasiListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          RegistrasiListBloc(apiClient: context.read<ApiClient>())
+          RegistrasiListBloc(repository: context.read<RegistrasiRepository>())
             ..add(const LoadRegistrasiListEvent()),
       child: const _RegistrasiListView(),
     );
   }
 }
 
+/// Registrasi list content widget (for embedding in tabs without Scaffold/AppBar).
+class RegistrasiListContent extends StatelessWidget {
+  const RegistrasiListContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _RegistrasiListView(embedded: true);
+  }
+}
+
 class _RegistrasiListView extends StatefulWidget {
-  const _RegistrasiListView();
+  const _RegistrasiListView({this.embedded = false});
+
+  final bool embedded;
 
   @override
   State<_RegistrasiListView> createState() => _RegistrasiListViewState();
@@ -39,6 +50,11 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   RegistrasiStatus? _selectedStatus;
+  String? _selectedPeriod;
+  
+  // Stats visibility
+  bool _showStats = true;
+  double _lastScrollOffset = 0;
 
   @override
   void initState() {
@@ -54,27 +70,50 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
   }
 
   void _onScroll() {
+    // Handle infinite scroll
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       context.read<RegistrasiListBloc>().add(const LoadMoreRegistrasiEvent());
+    }
+    
+    // Handle stats visibility based on scroll direction
+    final currentOffset = _scrollController.offset;
+    if ((currentOffset - _lastScrollOffset).abs() > 10) {
+      final scrollingDown = currentOffset > _lastScrollOffset && currentOffset > 50;
+      final scrollingUp = currentOffset < _lastScrollOffset;
+      
+      if (scrollingDown && _showStats) {
+        setState(() => _showStats = false);
+      } else if (scrollingUp && !_showStats) {
+        setState(() => _showStats = true);
+      }
+      _lastScrollOffset = currentOffset;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.card,
-        title: Text(
-          'Registrasi',
-          style: AppTypography.h3.copyWith(color: AppColors.foreground),
-        ),
-        elevation: 0,
-      ),
-      body: Column(
+    final body = Container(
+      color: AppColors.background,
+      child: Column(
         children: [
-          _buildSearchAndFilter(),
+          // Collapsible stats and filter bar with smooth animation
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 250),
+            sizeCurve: Curves.easeInOut,
+            firstChild: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildStatsBar(),
+                _buildStatusFilter(),
+                _buildPeriodFilterSection(),
+              ],
+            ),
+            secondChild: const SizedBox.shrink(),
+            crossFadeState: _showStats 
+                ? CrossFadeState.showFirst 
+                : CrossFadeState.showSecond,
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
@@ -99,43 +138,218 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
         ],
       ),
     );
+
+    // In embedded mode, return body directly (no Scaffold wrapper)
+    if (widget.embedded) {
+      return body;
+    }
+
+    // Full page mode with Scaffold and AppBar
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.card,
+        title: Text(
+          'Kunjungan',
+          style: AppTypography.h3.copyWith(color: AppColors.foreground),
+        ),
+        elevation: 0,
+      ),
+      body: body,
+    );
   }
 
-  Widget _buildSearchAndFilter() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      color: AppColors.card,
-      child: Column(
-        children: [
-          // Search bar
-          SearchInput(
-            controller: _searchController,
-            hint: 'Cari No. Registrasi, Nama Pasien...',
-            onChanged: (value) {
-              context.read<RegistrasiListBloc>().add(
-                SearchRegistrasiEvent(query: value),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          // Status filter chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildStatusChip(null, 'Semua'),
-                const SizedBox(width: 8),
-                ...RegistrasiStatus.values.map(
-                  (status) => Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _buildStatusChip(status, status.label),
-                  ),
-                ),
-              ],
+  Widget _buildStatsBar() {
+    return BlocBuilder<RegistrasiListBloc, RegistrasiState>(
+      builder: (context, state) {
+        int total = 0;
+        int belumDiisi = 0;
+        int siapBilling = 0;
+        int selesai = 0;
+
+        if (state is RegistrasiLoaded) {
+          total = state.total;
+          belumDiisi = state.registrasiList
+              .where((e) => e.status == RegistrasiStatus.belumDiisi)
+              .length;
+          siapBilling = state.registrasiList
+              .where(
+                (e) =>
+                    e.isReadyForBilling && e.status != RegistrasiStatus.selesai,
+              )
+              .length;
+          selesai = state.registrasiList
+              .where((e) => e.status == RegistrasiStatus.selesai)
+              .length;
+        }
+
+        if (total == 0) return const SizedBox.shrink();
+
+        return Column(
+          children: [
+            // Segmented Bar
+            SizedBox(
+              height: 4,
+              child: Row(
+                children: [
+                  if (belumDiisi > 0)
+                    Expanded(
+                      flex: belumDiisi,
+                      child: Container(color: Colors.amber),
+                    ),
+                  if (siapBilling > 0)
+                    Expanded(
+                      flex: siapBilling,
+                      child: Container(color: Colors.blueAccent),
+                    ),
+                  if (selesai > 0)
+                    Expanded(
+                      flex: selesai,
+                      child: Container(color: Colors.green),
+                    ),
+                  if (total > (belumDiisi + siapBilling + selesai))
+                    Expanded(
+                      flex: total - (belumDiisi + siapBilling + selesai),
+                      child: Container(color: AppColors.muted),
+                    ),
+                ],
+              ),
             ),
+            // Legend
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: const BoxDecoration(
+                color: AppColors.card,
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildCompactStat('Total', total.toString(), Colors.blue),
+                    const SizedBox(width: 12),
+                    _buildCompactStat(
+                      'Belum Diisi',
+                      belumDiisi.toString(),
+                      Colors.amber,
+                    ),
+                    const SizedBox(width: 12),
+                    _buildCompactStat(
+                      'Siap Billing',
+                      siapBilling.toString(),
+                      Colors.blueAccent,
+                    ),
+                    const SizedBox(width: 12),
+                    _buildCompactStat(
+                      'Selesai',
+                      selesai.toString(),
+                      Colors.green,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCompactStat(String label, String value, Color color) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          '$label: ',
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.mutedForeground,
+            fontWeight: FontWeight.w500,
           ),
-        ],
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.foreground,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusFilter() {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      color: AppColors.background,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            _buildStatusChip(null, 'Semua'),
+            const SizedBox(width: 8),
+            ...RegistrasiStatus.values.map(
+              (status) => Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _buildStatusChip(status, status.label),
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildPeriodFilterSection() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: _buildPeriodFilter(),
+    );
+  }
+
+  Widget _buildPeriodFilter() {
+    return DropdownButtonFormField<String>(
+      initialValue: _selectedPeriod,
+      decoration: InputDecoration(
+        labelText: 'Periode',
+        filled: true,
+        fillColor: AppColors.card,
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.borderRadiusMd,
+          borderSide: BorderSide(color: AppColors.border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.borderRadiusMd,
+          borderSide: BorderSide(color: AppColors.border),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 12,
+        ),
+      ),
+      items: const [
+        DropdownMenuItem(value: null, child: Text('Semua Waktu')),
+        DropdownMenuItem(value: 'today', child: Text('Hari Ini')),
+        DropdownMenuItem(value: '7days', child: Text('7 Hari Terakhir')),
+        DropdownMenuItem(value: '30days', child: Text('30 Hari Terakhir')),
+        DropdownMenuItem(value: 'this_month', child: Text('Bulan Ini')),
+        DropdownMenuItem(value: 'last_month', child: Text('Bulan Lalu')),
+        DropdownMenuItem(value: 'this_year', child: Text('Tahun Ini')),
+      ],
+      onChanged: (value) {
+        setState(() => _selectedPeriod = value);
+        context.read<RegistrasiListBloc>().add(
+          FilterByPeriodEvent(period: value),
+        );
+      },
     );
   }
 
@@ -227,14 +441,14 @@ class _RegistrasiListViewState extends State<_RegistrasiListView> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Tidak ada registrasi',
+              'Tidak ada kunjungan',
               style: AppTypography.h3.copyWith(color: AppColors.foreground),
             ),
             const SizedBox(height: 8),
             Text(
               state.search != null
                   ? 'Tidak ditemukan hasil untuk "${state.search}"'
-                  : 'Belum ada data registrasi',
+                  : 'Belum ada data kunjungan',
               style: AppTypography.body.copyWith(
                 color: AppColors.mutedForeground,
               ),
@@ -366,6 +580,31 @@ class _RegistrasiListItem extends StatelessWidget {
                 const SizedBox(height: 12),
                 _buildProgressIndicator(),
               ],
+
+              const SizedBox(height: 12),
+              const Divider(height: 1),
+              const SizedBox(height: 8),
+
+              // Actions
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton.icon(
+                    onPressed: onTap,
+                    icon: const Icon(Icons.visibility_rounded, size: 16),
+                    label: const Text('Lihat Detail'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

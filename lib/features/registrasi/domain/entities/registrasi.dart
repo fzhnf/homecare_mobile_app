@@ -57,6 +57,7 @@ class Registrasi extends Equatable {
     this.icdList,
     this.tindakanList,
     this.tagihan,
+    this.readyForBilling,
     this.createdAt,
     this.updatedAt,
   });
@@ -133,6 +134,9 @@ class Registrasi extends Equatable {
   final List<Tindakan>? tindakanList;
   final Tagihan? tagihan;
 
+  /// Ready for billing status from API (optional, can be computed locally too)
+  final bool? readyForBilling;
+
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -160,6 +164,11 @@ class Registrasi extends Equatable {
 
   /// Check if ready for billing.
   bool get isReadyForBilling {
+    if (readyForBilling != null) return readyForBilling!;
+    if (status == RegistrasiStatus.selesai ||
+        status == RegistrasiStatus.batal) {
+      return false;
+    }
     return hasConsentForm && hasAnamnesa && hasPrimaryIcd && hasTindakan;
   }
 

@@ -3,6 +3,7 @@ import '../../../pasien/data/models/pasien_model.dart';
 import '../../../anamnesa/data/models/anamnesa_model.dart';
 import '../../../icd/data/models/icd_model.dart';
 import '../../../tindakan/data/models/tindakan_model.dart';
+import '../../../tagihan/data/models/tagihan_model.dart';
 
 /// Registrasi model with JSON serialization.
 class RegistrasiModel extends Registrasi {
@@ -35,6 +36,7 @@ class RegistrasiModel extends Registrasi {
     super.icdList,
     super.tindakanList,
     super.tagihan,
+    super.readyForBilling,
     super.createdAt,
     super.updatedAt,
   });
@@ -116,6 +118,10 @@ class RegistrasiModel extends Registrasi {
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'] as String)
           : null,
+      tagihan: json['tagihan'] != null
+          ? TagihanModel.fromJson(json['tagihan'] as Map<String, dynamic>)
+          : null,
+      readyForBilling: json['ready_for_billing'] as bool?,
     );
   }
 

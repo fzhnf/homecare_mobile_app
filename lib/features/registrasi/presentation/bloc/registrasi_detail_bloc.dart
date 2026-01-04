@@ -1,20 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_endpoints.dart';
-import '../../data/models/registrasi_model.dart';
+import '../../domain/repositories/registrasi_repository.dart';
+import '../../domain/entities/registrasi.dart';
 import 'registrasi_detail_event_state.dart';
 
 /// Registrasi detail BLoC.
 class RegistrasiDetailBloc
     extends Bloc<RegistrasiDetailEvent, RegistrasiDetailState> {
-  RegistrasiDetailBloc({required this.apiClient})
+  RegistrasiDetailBloc({required this.repository})
     : super(const RegistrasiDetailInitial()) {
     on<LoadRegistrasiDetailEvent>(_onLoad);
     on<RefreshRegistrasiDetailEvent>(_onRefresh);
     on<GenerateTagihanEvent>(_onGenerateTagihan);
+    on<UploadConsentEvent>(_onUploadConsent);
   }
 
-  final ApiClient apiClient;
+  final RegistrasiRepository repository;
 
   Future<void> _onLoad(
     LoadRegistrasiDetailEvent event,
@@ -36,52 +36,72 @@ class RegistrasiDetailBloc
     Emitter<RegistrasiDetailState> emit,
   ) async {
     final currentState = state;
+    Registrasi registrasi;
+    if (currentState is RegistrasiDetailLoaded) {
+      registrasi = currentState.registrasi;
+      emit(currentState.copyWith(isGeneratingTagihan: true));
+    } else if (currentState is TagihanGeneratedState) {
+      registrasi = currentState.registrasi;
+      emit(
+        RegistrasiDetailLoaded(
+          registrasi: registrasi,
+          isGeneratingTagihan: true,
+        ),
+      );
+    } else {
+      return;
+    }
+
+    final result = await repository.generateTagihan(event.registrasiId).run();
+
+    result.fold(
+      (failure) {
+        emit(RegistrasiDetailError(message: failure.message ?? 'Terjadi kesalahan'));
+      },
+      (data) {
+        emit(
+          TagihanGeneratedState(
+            registrasi: data.registrasi, 
+            tagihanId: data.tagihanId
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _onUploadConsent(
+    UploadConsentEvent event,
+    Emitter<RegistrasiDetailState> emit,
+  ) async {
+    final currentState = state;
     if (currentState is! RegistrasiDetailLoaded) return;
 
-    emit(currentState.copyWith(isGeneratingTagihan: true));
+    emit(currentState.copyWith(isUploadingConsent: true));
 
-    try {
-      final response = await apiClient.post(
-        ApiEndpoints.registrasiTagihanGenerate(event.registrasiId),
-      );
+    final result = await repository.uploadConsent(event.registrasiId, event.file).run();
 
-      final data = response.data as Map<String, dynamic>;
-      final tagihanId = data['tagihan_id'] as int? ?? data['id'] as int?;
-
-      if (tagihanId != null) {
-        // Refresh the detail to get updated data
-        final detailResponse = await apiClient.get(
-          ApiEndpoints.registrasiDetail(event.registrasiId),
-        );
-        final detailData = detailResponse.data as Map<String, dynamic>;
-        final registrasiData =
-            detailData['registrasi'] as Map<String, dynamic>? ?? detailData;
-        final registrasi = RegistrasiModel.fromJson(registrasiData);
-
-        emit(
-          TagihanGeneratedState(registrasi: registrasi, tagihanId: tagihanId),
-        );
-      } else {
-        emit(currentState.copyWith(isGeneratingTagihan: false));
-      }
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(RegistrasiDetailError(message: message));
-    }
+    result.fold(
+      (failure) {
+        emit(RegistrasiDetailError(
+          message: failure.message ?? 'Gagal mengunggah form persetujuan',
+        ));
+      },
+      (registrasi) {
+        emit(RegistrasiDetailLoaded(registrasi: registrasi));
+      },
+    );
   }
 
   Future<void> _fetchDetail(Emitter<RegistrasiDetailState> emit, int id) async {
-    try {
-      final response = await apiClient.get(ApiEndpoints.registrasiDetail(id));
-      final responseData = response.data as Map<String, dynamic>;
-      // The API nests registrasi data under 'registrasi' key
-      final registrasiData =
-          responseData['registrasi'] as Map<String, dynamic>? ?? responseData;
-      final registrasi = RegistrasiModel.fromJson(registrasiData);
-      emit(RegistrasiDetailLoaded(registrasi: registrasi));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(RegistrasiDetailError(message: message));
-    }
+    final result = await repository.getRegistrasiDetail(id).run();
+
+    result.fold(
+      (failure) {
+        emit(RegistrasiDetailError(message: failure.message ?? 'Terjadi kesalahan'));
+      },
+      (registrasi) {
+        emit(RegistrasiDetailLoaded(registrasi: registrasi));
+      },
+    );
   }
 }
