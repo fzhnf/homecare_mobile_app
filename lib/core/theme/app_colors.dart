@@ -73,6 +73,7 @@ class AppColors {
   static const Color hospitalBlue = Color(0xFF0C528D);
   static const Color hospitalGreen = Color(0xFF8FCF3A);
   static const Color purple = Color(0xFF8B5CF6);
+  static const Color indigo = Color(0xFF4F46E5);
   static const Color amber = Color(0xFFF59E0B);
   static const Color orange = Color(0xFFF97316);
 
