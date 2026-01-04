@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:homecare_mobile_app/features/registrasi/domain/entities/registrasi.dart';
 
 /// Pasien (Patient) entity.
 class Pasien extends Equatable {
@@ -12,6 +13,7 @@ class Pasien extends Equatable {
     this.jenisKelamin,
     this.createdAt,
     this.updatedAt,
+    this.registrasi,
   });
 
   final int id;
@@ -36,6 +38,7 @@ class Pasien extends Equatable {
 
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final List<Registrasi>? registrasi;
 
   @override
   List<Object?> get props => [
@@ -46,6 +49,7 @@ class Pasien extends Equatable {
     telepon,
     tanggalLahir,
     jenisKelamin,
+    registrasi,
   ];
 
   /// Get gender display text.

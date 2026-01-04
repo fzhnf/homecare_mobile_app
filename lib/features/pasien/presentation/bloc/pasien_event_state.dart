@@ -11,13 +11,20 @@ abstract class PasienEvent extends Equatable {
 
 /// Load pasien list (with pagination and search).
 class LoadPasienListEvent extends PasienEvent {
-  const LoadPasienListEvent({this.page = 1, this.search});
+  const LoadPasienListEvent({
+    this.page = 1,
+    this.search,
+    this.gender,
+    this.period,
+  });
 
   final int page;
   final String? search;
+  final String? gender;
+  final String? period;
 
   @override
-  List<Object?> get props => [page, search];
+  List<Object?> get props => [page, search, gender, period];
 }
 
 /// Refresh pasien list.
@@ -110,14 +117,20 @@ class PasienListLoaded extends PasienState {
     required this.pasienList,
     required this.currentPage,
     required this.lastPage,
+    required this.total,
     this.search,
+    this.gender,
+    this.period,
     this.isLoadingMore = false,
   });
 
   final List<Pasien> pasienList;
   final int currentPage;
   final int lastPage;
+  final int total;
   final String? search;
+  final String? gender;
+  final String? period;
   final bool isLoadingMore;
 
   @override
@@ -125,7 +138,10 @@ class PasienListLoaded extends PasienState {
     pasienList,
     currentPage,
     lastPage,
+    total,
     search,
+    gender,
+    period,
     isLoadingMore,
   ];
 
@@ -135,14 +151,20 @@ class PasienListLoaded extends PasienState {
     List<Pasien>? pasienList,
     int? currentPage,
     int? lastPage,
+    int? total,
     String? search,
+    String? gender,
+    String? period,
     bool? isLoadingMore,
   }) {
     return PasienListLoaded(
       pasienList: pasienList ?? this.pasienList,
       currentPage: currentPage ?? this.currentPage,
       lastPage: lastPage ?? this.lastPage,
+      total: total ?? this.total,
       search: search ?? this.search,
+      gender: gender ?? this.gender,
+      period: period ?? this.period,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
   }

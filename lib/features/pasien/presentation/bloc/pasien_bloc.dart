@@ -1,12 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_endpoints.dart';
-import '../../data/models/pasien_model.dart';
+import '../../domain/repositories/pasien_repository.dart';
 import 'pasien_event_state.dart';
 
 /// Pasien BLoC.
 class PasienBloc extends Bloc<PasienEvent, PasienState> {
-  PasienBloc({required this.apiClient}) : super(const PasienInitial()) {
+  PasienBloc({required this.repository}) : super(const PasienInitial()) {
     on<LoadPasienListEvent>(_onLoadList);
     on<RefreshPasienListEvent>(_onRefreshList);
     on<LoadMorePasienEvent>(_onLoadMore);
@@ -17,8 +15,10 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
     on<DeletePasienEvent>(_onDelete);
   }
 
-  final ApiClient apiClient;
+  final PasienRepository repository;
   String? _currentSearch;
+  String? _currentGender;
+  String? _currentPeriod;
 
   Future<void> _onLoadList(
     LoadPasienListEvent event,
@@ -26,6 +26,8 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
   ) async {
     emit(const PasienLoading());
     _currentSearch = event.search;
+    _currentGender = event.gender;
+    _currentPeriod = event.period;
     await _fetchList(emit, page: event.page);
   }
 
@@ -65,52 +67,46 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
     required int page,
     bool append = false,
   }) async {
-    try {
-      final queryParams = <String, dynamic>{'page': page, 'per_page': 15};
+    final result = await repository.getPasienList(
+      page: page,
+      search: _currentSearch,
+      gender: _currentGender,
+      period: _currentPeriod,
+    ).run();
 
-      if (_currentSearch != null && _currentSearch!.isNotEmpty) {
-        queryParams['search'] = _currentSearch;
-      }
-
-      final response = await apiClient.get(
-        ApiEndpoints.pasien,
-        queryParameters: queryParams,
-      );
-
-      final responseData = response.data as Map<String, dynamic>;
-      final data =
-          responseData['pasien'] as Map<String, dynamic>? ?? responseData;
-      final items = (data['data'] as List<dynamic>? ?? [])
-          .map((e) => PasienModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-
-      final currentPage = data['current_page'] as int? ?? 1;
-      final lastPage = data['last_page'] as int? ?? 1;
-
-      if (append && state is PasienListLoaded) {
-        final currentState = state as PasienListLoaded;
-        emit(
-          PasienListLoaded(
-            pasienList: [...currentState.pasienList, ...items],
-            currentPage: currentPage,
-            lastPage: lastPage,
-            search: _currentSearch,
-          ),
-        );
-      } else {
-        emit(
-          PasienListLoaded(
-            pasienList: items,
-            currentPage: currentPage,
-            lastPage: lastPage,
-            search: _currentSearch,
-          ),
-        );
-      }
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(PasienError(message: message));
-    }
+    result.fold(
+      (failure) {
+        emit(PasienError(message: failure.message ?? 'Gagal memuat pasien'));
+      },
+      (data) {
+        if (append && state is PasienListLoaded) {
+          final currentState = state as PasienListLoaded;
+          emit(
+            PasienListLoaded(
+              pasienList: [...currentState.pasienList, ...data.pasienList],
+              currentPage: data.currentPage,
+              lastPage: data.lastPage,
+              total: data.total,
+              search: _currentSearch,
+              gender: _currentGender,
+              period: _currentPeriod,
+            ),
+          );
+        } else {
+          emit(
+            PasienListLoaded(
+              pasienList: data.pasienList,
+              currentPage: data.currentPage,
+              lastPage: data.lastPage,
+              total: data.total,
+              search: _currentSearch,
+              gender: _currentGender,
+              period: _currentPeriod,
+            ),
+          );
+        }
+      },
+    );
   }
 
   Future<void> _onLoadDetail(
@@ -118,17 +114,16 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
     Emitter<PasienState> emit,
   ) async {
     emit(const PasienLoading());
-    try {
-      final response = await apiClient.get(ApiEndpoints.pasienDetail(event.id));
-      final responseData = response.data as Map<String, dynamic>;
-      final pasienData =
-          responseData['pasien'] as Map<String, dynamic>? ?? responseData;
-      final pasien = PasienModel.fromJson(pasienData);
-      emit(PasienDetailLoaded(pasien: pasien));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(PasienError(message: message));
-    }
+    final result = await repository.getPasienDetail(event.id).run();
+
+    result.fold(
+      (failure) {
+        emit(PasienError(message: failure.message ?? 'Gagal memuat detail pasien'));
+      },
+      (pasien) {
+        emit(PasienDetailLoaded(pasien: pasien));
+      },
+    );
   }
 
   Future<void> _onCreate(
@@ -136,18 +131,16 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
     Emitter<PasienState> emit,
   ) async {
     emit(const PasienProcessing());
-    try {
-      final pasienModel =
-          event.pasien as PasienModel; // Ensure it's a model for toJson
-      await apiClient.post(
-        ApiEndpoints.pasienStore,
-        data: pasienModel.toJson(),
-      );
-      emit(const PasienSuccess(message: 'Pasien berhasil ditambahkan'));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(PasienError(message: message));
-    }
+    final result = await repository.createPasien(event.pasien).run();
+
+    result.fold(
+      (failure) {
+        emit(PasienError(message: failure.message ?? 'Gagal membuat pasien'));
+      },
+      (_) {
+        emit(const PasienSuccess(message: 'Pasien berhasil ditambahkan'));
+      },
+    );
   }
 
   Future<void> _onUpdate(
@@ -155,17 +148,16 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
     Emitter<PasienState> emit,
   ) async {
     emit(const PasienProcessing());
-    try {
-      final pasienModel = event.pasien as PasienModel;
-      await apiClient.put(
-        ApiEndpoints.pasienUpdate(event.id),
-        data: pasienModel.toJson(),
-      );
-      emit(const PasienSuccess(message: 'Data pasien berhasil diperbarui'));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(PasienError(message: message));
-    }
+    final result = await repository.updatePasien(event.id, event.pasien).run();
+
+    result.fold(
+      (failure) {
+        emit(PasienError(message: failure.message ?? 'Gagal memperbarui pasien'));
+      },
+      (_) {
+        emit(const PasienSuccess(message: 'Data pasien berhasil diperbarui'));
+      },
+    );
   }
 
   Future<void> _onDelete(
@@ -173,12 +165,15 @@ class PasienBloc extends Bloc<PasienEvent, PasienState> {
     Emitter<PasienState> emit,
   ) async {
     emit(const PasienProcessing());
-    try {
-      await apiClient.delete(ApiEndpoints.pasienDelete(event.id));
-      emit(const PasienSuccess(message: 'Pasien berhasil dihapus'));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(PasienError(message: message));
-    }
+    final result = await repository.deletePasien(event.id).run();
+
+    result.fold(
+      (failure) {
+        emit(PasienError(message: failure.message ?? 'Gagal menghapus pasien'));
+      },
+      (_) {
+        emit(const PasienSuccess(message: 'Pasien berhasil dihapus'));
+      },
+    );
   }
 }

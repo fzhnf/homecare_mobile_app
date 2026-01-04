@@ -8,7 +8,7 @@ import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_select.dart';
 import '../../../../core/utils/validators.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/pasien_repository.dart';
 import '../../data/models/pasien_model.dart';
 import '../../domain/entities/pasien.dart';
 import '../bloc/pasien_bloc.dart';
@@ -23,7 +23,7 @@ class PasienFormPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => PasienBloc(apiClient: context.read<ApiClient>()),
+      create: (context) => PasienBloc(repository: context.read<PasienRepository>()),
       child: _PasienFormView(pasien: pasien),
     );
   }

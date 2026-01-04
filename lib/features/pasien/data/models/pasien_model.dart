@@ -1,3 +1,5 @@
+import 'package:homecare_mobile_app/features/registrasi/data/models/registrasi_model.dart';
+
 import '../../domain/entities/pasien.dart';
 
 /// Pasien model with JSON serialization.
@@ -12,6 +14,7 @@ class PasienModel extends Pasien {
     super.jenisKelamin,
     super.createdAt,
     super.updatedAt,
+    super.registrasi,
   });
 
   /// Create from JSON map.
@@ -31,6 +34,11 @@ class PasienModel extends Pasien {
           : null,
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'] as String)
+          : null,
+      registrasi: json['registrasi'] != null
+          ? (json['registrasi'] as List)
+                .map((e) => RegistrasiModel.fromJson(e as Map<String, dynamic>))
+                .toList()
           : null,
     );
   }
@@ -59,5 +67,6 @@ class PasienModel extends Pasien {
     jenisKelamin: jenisKelamin,
     createdAt: createdAt,
     updatedAt: updatedAt,
+    registrasi: registrasi,
   );
 }
