@@ -21,7 +21,7 @@ void main() {
     // Create API client
     final apiClient = ApiClient(
       prefs: prefs,
-      // TODO: Update with your actual API URL
+      // NOTE: Update based on actual backend URL
       baseUrl: 'http://10.0.2.2:8000/api/v1',
       enableLogging: true, // Set to false in production
     );
