@@ -4,18 +4,14 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/icd_repository.dart';
 import '../../domain/entities/icd.dart';
 import '../bloc/icd_bloc.dart';
 import '../bloc/icd_event_state.dart';
 
 /// Page for editing an ICD attached to a registration.
 class IcdEditPage extends StatelessWidget {
-  const IcdEditPage({
-    super.key,
-    required this.registrasiId,
-    required this.icd,
-  });
+  const IcdEditPage({super.key, required this.registrasiId, required this.icd});
 
   final int registrasiId;
   final Icd icd;
@@ -23,20 +19,14 @@ class IcdEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => IcdBloc(apiClient: context.read<ApiClient>()),
-      child: _IcdEditView(
-        registrasiId: registrasiId,
-        icd: icd,
-      ),
+      create: (context) => IcdBloc(repository: context.read<IcdRepository>()),
+      child: _IcdEditView(registrasiId: registrasiId, icd: icd),
     );
   }
 }
 
 class _IcdEditView extends StatefulWidget {
-  const _IcdEditView({
-    required this.registrasiId,
-    required this.icd,
-  });
+  const _IcdEditView({required this.registrasiId, required this.icd});
 
   final int registrasiId;
   final Icd icd;

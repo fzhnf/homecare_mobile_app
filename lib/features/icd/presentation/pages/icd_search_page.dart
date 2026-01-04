@@ -7,7 +7,7 @@ import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_badge.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/icd_repository.dart';
 import '../../domain/entities/icd.dart';
 import '../bloc/icd_bloc.dart';
 import '../bloc/icd_event_state.dart';
@@ -26,7 +26,7 @@ class IcdSearchPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => IcdBloc(apiClient: context.read<ApiClient>()),
+      create: (context) => IcdBloc(repository: context.read<IcdRepository>()),
       child: _IcdSearchView(
         registrasiId: registrasiId,
         existingIcdIds: existingIcdIds,
