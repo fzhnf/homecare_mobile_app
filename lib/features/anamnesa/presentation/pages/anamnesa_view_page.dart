@@ -6,7 +6,7 @@ import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/anamnesa_repository.dart';
 import '../../domain/entities/anamnesa.dart';
 import '../bloc/anamnesa_bloc.dart';
 import '../bloc/anamnesa_event_state.dart';
@@ -26,9 +26,9 @@ class AnamnesaViewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => AnamnesaBloc(
-        apiClient: context.read<ApiClient>(),
-      )..add(LoadAnamnesaEvent(registrasiId: registrasiId)),
+      create: (context) =>
+          AnamnesaBloc(repository: context.read<AnamnesaRepository>())
+            ..add(LoadAnamnesaEvent(registrasiId: registrasiId)),
       child: _AnamnesaViewContent(
         registrasiId: registrasiId,
         patientName: patientName,
@@ -38,10 +38,7 @@ class AnamnesaViewPage extends StatelessWidget {
 }
 
 class _AnamnesaViewContent extends StatelessWidget {
-  const _AnamnesaViewContent({
-    required this.registrasiId,
-    this.patientName,
-  });
+  const _AnamnesaViewContent({required this.registrasiId, this.patientName});
 
   final int registrasiId;
   final String? patientName;
@@ -61,7 +58,10 @@ class _AnamnesaViewContent extends StatelessWidget {
               if (state is AnamnesaLoaded) {
                 return IconButton(
                   onPressed: () => _navigateToForm(context, state.anamnesa),
-                  icon: const Icon(Icons.edit_rounded, color: AppColors.primary),
+                  icon: const Icon(
+                    Icons.edit_rounded,
+                    color: AppColors.primary,
+                  ),
                 );
               }
               return const SizedBox.shrink();
@@ -114,14 +114,14 @@ class _AnamnesaViewContent extends StatelessWidget {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => AnamnesaFormPage(
-          registrasiId: registrasiId,
-          anamnesa: anamnesa,
-        ),
+        builder: (_) =>
+            AnamnesaFormPage(registrasiId: registrasiId, anamnesa: anamnesa),
       ),
     );
     if (result == true && context.mounted) {
-      context.read<AnamnesaBloc>().add(LoadAnamnesaEvent(registrasiId: registrasiId));
+      context.read<AnamnesaBloc>().add(
+        LoadAnamnesaEvent(registrasiId: registrasiId),
+      );
     }
   }
 
@@ -145,13 +145,19 @@ class _AnamnesaViewContent extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.destructive),
+          const Icon(
+            Icons.error_outline_rounded,
+            size: 48,
+            color: AppColors.destructive,
+          ),
           const SizedBox(height: 16),
           Text(message, textAlign: TextAlign.center),
           const SizedBox(height: 16),
           AppButton(
             onPressed: () {
-              context.read<AnamnesaBloc>().add(LoadAnamnesaEvent(registrasiId: registrasiId));
+              context.read<AnamnesaBloc>().add(
+                LoadAnamnesaEvent(registrasiId: registrasiId),
+              );
             },
             child: const Text('Coba Lagi'),
           ),
@@ -180,7 +186,9 @@ class _AnamnesaViewContent extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Data anamnesa belum diisi untuk registrasi ini.',
-              style: AppTypography.body.copyWith(color: AppColors.mutedForeground),
+              style: AppTypography.body.copyWith(
+                color: AppColors.mutedForeground,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -209,7 +217,9 @@ class _AnamnesaViewContent extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: AppRadius.borderRadiusLg,
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                ),
               ),
               child: Row(
                 children: [
@@ -218,7 +228,9 @@ class _AnamnesaViewContent extends StatelessWidget {
                   Expanded(
                     child: Text(
                       patientName!,
-                      style: AppTypography.h4.copyWith(color: AppColors.primary),
+                      style: AppTypography.h4.copyWith(
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                 ],
@@ -239,9 +251,20 @@ class _AnamnesaViewContent extends StatelessWidget {
               children: [
                 _buildInfoGrid([
                   _InfoItem('Tekanan Darah', anamnesa.tekananDarah ?? '-'),
-                  _InfoItem('Suhu', anamnesa.suhu != null ? '${anamnesa.suhu}°C' : '-'),
-                  _InfoItem('Nadi', anamnesa.nadi != null ? '${anamnesa.nadi} x/menit' : '-'),
-                  _InfoItem('Pernapasan', anamnesa.pernapasan != null ? '${anamnesa.pernapasan} x/menit' : '-'),
+                  _InfoItem(
+                    'Suhu',
+                    anamnesa.suhu != null ? '${anamnesa.suhu}°C' : '-',
+                  ),
+                  _InfoItem(
+                    'Nadi',
+                    anamnesa.nadi != null ? '${anamnesa.nadi} x/menit' : '-',
+                  ),
+                  _InfoItem(
+                    'Pernapasan',
+                    anamnesa.pernapasan != null
+                        ? '${anamnesa.pernapasan} x/menit'
+                        : '-',
+                  ),
                 ]),
               ],
             ),
@@ -254,10 +277,25 @@ class _AnamnesaViewContent extends StatelessWidget {
             content: Column(
               children: [
                 _buildInfoGrid([
-                  _InfoItem('Berat Badan', anamnesa.beratBadan != null ? '${anamnesa.beratBadan} kg' : '-'),
-                  _InfoItem('Tinggi Badan', anamnesa.tinggiBadan != null ? '${anamnesa.tinggiBadan} cm' : '-'),
+                  _InfoItem(
+                    'Berat Badan',
+                    anamnesa.beratBadan != null
+                        ? '${anamnesa.beratBadan} kg'
+                        : '-',
+                  ),
+                  _InfoItem(
+                    'Tinggi Badan',
+                    anamnesa.tinggiBadan != null
+                        ? '${anamnesa.tinggiBadan} cm'
+                        : '-',
+                  ),
                   _InfoItem('IMT', anamnesa.imt ?? '-'),
-                  _InfoItem('Lingkar Kepala', anamnesa.lingkarKepala != null ? '${anamnesa.lingkarKepala} cm' : '-'),
+                  _InfoItem(
+                    'Lingkar Kepala',
+                    anamnesa.lingkarKepala != null
+                        ? '${anamnesa.lingkarKepala} cm'
+                        : '-',
+                  ),
                 ]),
               ],
             ),
@@ -286,12 +324,17 @@ class _AnamnesaViewContent extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (anamnesa.hipertermia == true) _buildConditionChip('Hipertermia'),
-                  if (anamnesa.nyeriKronik == true) _buildConditionChip('Nyeri Kronik'),
-                  if (anamnesa.nyeriAkut == true) _buildConditionChip('Nyeri Akut'),
+                  if (anamnesa.hipertermia == true)
+                    _buildConditionChip('Hipertermia'),
+                  if (anamnesa.nyeriKronik == true)
+                    _buildConditionChip('Nyeri Kronik'),
+                  if (anamnesa.nyeriAkut == true)
+                    _buildConditionChip('Nyeri Akut'),
                   if (anamnesa.mual == true) _buildConditionChip('Mual'),
-                  if (anamnesa.gangguanPerfusi == true) _buildConditionChip('Gangguan Perfusi'),
-                  if (anamnesa.gangguanCairan == true) _buildConditionChip('Gangguan Cairan'),
+                  if (anamnesa.gangguanPerfusi == true)
+                    _buildConditionChip('Gangguan Perfusi'),
+                  if (anamnesa.gangguanCairan == true)
+                    _buildConditionChip('Gangguan Cairan'),
                 ],
               ),
             ),
@@ -305,7 +348,10 @@ class _AnamnesaViewContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (anamnesa.pemeriksaanFisik != null) ...[
-                    _buildInfoRow('Pemeriksaan Fisik', anamnesa.pemeriksaanFisik!),
+                    _buildInfoRow(
+                      'Pemeriksaan Fisik',
+                      anamnesa.pemeriksaanFisik!,
+                    ),
                     const SizedBox(height: 12),
                   ],
                   if (anamnesa.diagnosis != null) ...[
@@ -313,7 +359,10 @@ class _AnamnesaViewContent extends StatelessWidget {
                     const SizedBox(height: 12),
                   ],
                   if (anamnesa.rencanaDanTerapi != null)
-                    _buildInfoRow('Rencana & Terapi', anamnesa.rencanaDanTerapi!),
+                    _buildInfoRow(
+                      'Rencana & Terapi',
+                      anamnesa.rencanaDanTerapi!,
+                    ),
                 ],
               ),
             ),
@@ -373,24 +422,30 @@ class _AnamnesaViewContent extends StatelessWidget {
       childAspectRatio: 2.5,
       crossAxisSpacing: 12,
       mainAxisSpacing: 8,
-      children: items.map((item) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            item.label,
-            style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            item.value,
-            style: AppTypography.body.copyWith(
-              color: AppColors.foreground,
-              fontWeight: FontWeight.w500,
+      children: items
+          .map(
+            (item) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.label,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.mutedForeground,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  item.value,
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.foreground,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      )).toList(),
+          )
+          .toList(),
     );
   }
 
@@ -400,7 +455,9 @@ class _AnamnesaViewContent extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTypography.caption.copyWith(color: AppColors.mutedForeground),
+          style: AppTypography.caption.copyWith(
+            color: AppColors.mutedForeground,
+          ),
         ),
         const SizedBox(height: 4),
         Text(

@@ -6,7 +6,7 @@ import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/app_select.dart';
 import '../../../../core/widgets/app_button.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/anamnesa_repository.dart';
 import '../../../../core/utils/validators.dart';
 import '../../domain/entities/anamnesa.dart';
 import '../../data/models/anamnesa_model.dart';
@@ -27,7 +27,7 @@ class AnamnesaFormPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => AnamnesaBloc(apiClient: context.read<ApiClient>()),
+      create: (context) => AnamnesaBloc(repository: context.read<AnamnesaRepository>()),
       child: _AnamnesaFormView(registrasiId: registrasiId, anamnesa: anamnesa),
     );
   }

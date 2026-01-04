@@ -21,7 +21,10 @@ class LoadAnamnesaEvent extends AnamnesaEvent {
 
 /// Create new anamnesa.
 class CreateAnamnesaEvent extends AnamnesaEvent {
-  const CreateAnamnesaEvent({required this.registrasiId, required this.anamnesa});
+  const CreateAnamnesaEvent({
+    required this.registrasiId,
+    required this.anamnesa,
+  });
 
   final int registrasiId;
   final Anamnesa anamnesa;
