@@ -205,6 +205,7 @@ class StatsCard extends StatelessWidget {
             : AppColors.mutedForeground);
 
     Widget cardContent = Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: backgroundColor ?? AppColors.card,
@@ -218,25 +219,79 @@ class StatsCard extends StatelessWidget {
         boxShadow: isColoredCard ? AppShadows.lg : AppShadows.sm,
       ),
       child: Stack(
-        clipBehavior: Clip.none,
+        clipBehavior: Clip.antiAlias,
         children: [
+          // Decorative background icon for colored cards
+          if (icon != null && isColoredCard)
+            Positioned(
+              bottom: -16,
+              right: -16,
+              child: Transform.rotate(
+                angle: 0.2,
+                child: Icon(
+                  icon,
+                  size: 80,
+                  color: Colors.white.withValues(alpha: 0.1),
+                ),
+              ),
+            ),
+          
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Label
-              Text(
-                label,
-                style: AppTypography.statLabel.copyWith(color: mutedTextColor),
-              ),
-              const SizedBox(height: 4),
-              // Value
-              Text(
-                value,
-                style: AppTypography.statValue.copyWith(color: textColor),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Label
+                        Text(
+                          label,
+                          style: AppTypography.statLabel.copyWith(color: mutedTextColor),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        // Value
+                        Text(
+                          value,
+                          style: AppTypography.statValue.copyWith(color: textColor),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Icon container
+                  if (icon != null)
+                    Container(
+                      margin: const EdgeInsets.only(left: 8),
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color:
+                            iconBackgroundColor ??
+                            (isColoredCard
+                                ? Colors.white.withValues(alpha: 0.2)
+                                : accentColor?.withValues(alpha: 0.1) ??
+                                      AppColors.muted),
+                        borderRadius: AppRadius.borderRadiusLg,
+                      ),
+                      child: Icon(
+                        icon,
+                        size: 20,
+                        color:
+                            iconColor ??
+                            (isColoredCard
+                                ? Colors.white
+                                : accentColor ?? AppColors.primary),
+                      ),
+                    ),
+                ],
               ),
               // Subtitle
               if (subtitle != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
                   subtitle!,
                   style: AppTypography.tiny.copyWith(color: mutedTextColor),
@@ -244,47 +299,6 @@ class StatsCard extends StatelessWidget {
               ],
             ],
           ),
-          // Icon container (top right)
-          if (icon != null)
-            Positioned(
-              top: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color:
-                      iconBackgroundColor ??
-                      (isColoredCard
-                          ? Colors.white.withValues(alpha: 0.2)
-                          : accentColor?.withValues(alpha: 0.1) ??
-                                AppColors.muted),
-                  borderRadius: AppRadius.borderRadiusLg,
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color:
-                      iconColor ??
-                      (isColoredCard
-                          ? Colors.white
-                          : accentColor ?? AppColors.primary),
-                ),
-              ),
-            ),
-          // Background icon (decorative, bottom right)
-          if (icon != null && isColoredCard)
-            Positioned(
-              bottom: -12,
-              right: -12,
-              child: Transform.rotate(
-                angle: 0.2,
-                child: Icon(
-                  icon,
-                  size: 64,
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
-              ),
-            ),
         ],
       ),
     );

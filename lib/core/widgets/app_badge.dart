@@ -25,6 +25,15 @@ enum BadgeVariant {
 
   /// Info style (blue).
   info,
+
+  /// Amber style.
+  amber,
+
+  /// Purple style.
+  purple,
+
+  /// Indigo style.
+  indigo,
 }
 
 /// A badge component matching shadcn/ui Badge design.
@@ -126,13 +135,28 @@ class AppBadge extends StatelessWidget {
         );
       case BadgeVariant.warning:
         return _BadgeColors(
-          background: AppColors.statusPending.withValues(alpha: 0.15),
+          background: AppColors.amber.withValues(alpha: 0.15),
           foreground: const Color(0xFFB45309), // Darker amber for text
         );
       case BadgeVariant.info:
         return _BadgeColors(
           background: AppColors.statusInfo.withValues(alpha: 0.15),
           foreground: AppColors.statusInfo,
+        );
+      case BadgeVariant.purple:
+        return _BadgeColors(
+          background: AppColors.purple.withValues(alpha: 0.15),
+          foreground: AppColors.purple,
+        );
+      case BadgeVariant.indigo:
+        return _BadgeColors(
+          background: AppColors.indigo.withValues(alpha: 0.15),
+          foreground: AppColors.indigo,
+        );
+      case BadgeVariant.amber:
+        return _BadgeColors(
+          background: AppColors.amber.withValues(alpha: 0.15),
+          foreground: const Color(0xFFB45309),
         );
     }
   }
@@ -162,6 +186,7 @@ class StatusBadge extends StatelessWidget {
     super.key,
     required this.status,
     this.size = BadgeSize.md,
+    this.compact = false,
   });
 
   /// Status string to display.
@@ -170,15 +195,19 @@ class StatusBadge extends StatelessWidget {
   /// Badge size.
   final BadgeSize size;
 
+  /// Whether to render a compact version (small size).
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final config = _getStatusConfig(status.toLowerCase());
+    final effectiveSize = compact ? BadgeSize.sm : size;
 
     return AppBadge(
       label: config.label,
       variant: config.variant,
       icon: config.icon,
-      size: size,
+      size: effectiveSize,
     );
   }
 
@@ -187,19 +216,19 @@ class StatusBadge extends StatelessWidget {
       case 'perlu_persetujuan':
         return _StatusConfig(
           label: 'Perlu Persetujuan',
-          variant: BadgeVariant.warning,
+          variant: BadgeVariant.purple,
           icon: Icons.hourglass_empty_rounded,
         );
       case 'belum_diisi':
         return _StatusConfig(
           label: 'Belum Diisi',
-          variant: BadgeVariant.warning,
+          variant: BadgeVariant.amber,
           icon: Icons.edit_outlined,
         );
       case 'belum_dibuat_tagihan':
         return _StatusConfig(
           label: 'Siap Billing',
-          variant: BadgeVariant.info,
+          variant: BadgeVariant.indigo,
           icon: Icons.receipt_long_outlined,
         );
       case 'selesai':
