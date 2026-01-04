@@ -63,6 +63,8 @@ class ApiEndpoints {
       '/registrasi/$regId/tagihan/generate';
   static String registrasiVerifyBilling(int regId) =>
       '/registrasi/$regId/verify-billing';
+  static String registrasiUploadConsent(int regId) =>
+      '/registrasi/$regId/upload-consent';
 
   // ========================================
   // Anamnesa (standalone)

@@ -35,7 +35,7 @@ class ApiClient {
   late final Dio _dio;
   final SharedPreferences _prefs;
 
-  // TODO: Update this to your actual API URL
+  // NOTE: Update based on actual backend URL
   static const String _defaultBaseUrl = 'http://10.0.2.2:8000/api/v1';
 
   /// Get the Dio instance for advanced usage.
