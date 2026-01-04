@@ -39,7 +39,7 @@ class RegistrationTrendChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tren Registrasi',
+            'Tren Kunjungan',
             style: AppTypography.h4.copyWith(color: AppColors.foreground),
           ),
           const SizedBox(height: 4),
@@ -160,7 +160,7 @@ class RegistrationTrendChart extends StatelessWidget {
                             ? data[index]['date'] ?? ''
                             : '';
                         return LineTooltipItem(
-                          '$date\n${spot.y.toInt()} registrasi',
+                          '$date\n${spot.y.toInt()} kunjungan',
                           AppTypography.caption.copyWith(color: Colors.white),
                         );
                       }).toList();

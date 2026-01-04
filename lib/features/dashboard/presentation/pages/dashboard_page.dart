@@ -1,74 +1,44 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_decorations.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_skeleton.dart';
+
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event_state.dart';
+import '../bloc/dashboard_bloc.dart';
+import '../bloc/dashboard_event_state.dart';
+import '../../domain/repositories/dashboard_repository.dart';
+import '../../domain/entities/dashboard_stats.dart';
 import '../widgets/widgets.dart';
 
 /// Dashboard page - main home screen after login.
-class DashboardPage extends StatefulWidget {
+class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
   @override
-  State<DashboardPage> createState() => _DashboardPageState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          DashboardBloc(repository: context.read<DashboardRepository>())
+            ..add(const LoadDashboardEvent()),
+      child: const _DashboardView(),
+    );
+  }
 }
 
-class _DashboardPageState extends State<DashboardPage> {
-  bool _isLoading = true;
-  Map<String, dynamic>? _stats;
-  String? _errorMessage;
+class _DashboardView extends StatefulWidget {
+  const _DashboardView();
 
   @override
-  void initState() {
-    super.initState();
-    _loadDashboardData();
-  }
+  State<_DashboardView> createState() => _DashboardViewState();
+}
 
-  Future<void> _loadDashboardData() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final apiClient = context.read<ApiClient>();
-      final response = await apiClient.get('/dashboard');
-
-      if (mounted) {
-        setState(() {
-          _stats = response.data as Map<String, dynamic>?;
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _errorMessage = e.toString();
-          _isLoading = false;
-        });
-      }
-    }
-  }
-
+class _DashboardViewState extends State<_DashboardView> {
   Future<void> _handleLogout() async {
-    try {
-      final apiClient = context.read<ApiClient>();
-      await apiClient.post('/logout');
-      await apiClient.clearToken();
-      if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/login');
-      }
-    } catch (e) {
-      // Even if logout fails, clear token and redirect
-      if (mounted) {
-        final apiClient = context.read<ApiClient>();
-        apiClient.clearToken();
-        Navigator.of(context).pushReplacementNamed('/login');
-      }
-    }
+    context.read<AuthBloc>().add(const LogoutEvent());
   }
 
   @override
@@ -77,11 +47,28 @@ class _DashboardPageState extends State<DashboardPage> {
       backgroundColor: AppColors.background,
       appBar: _buildAppBar(),
       body: RefreshIndicator(
-        onRefresh: _loadDashboardData,
+        onRefresh: () async {
+          context.read<DashboardBloc>().add(const RefreshDashboardEvent());
+        },
         color: AppColors.primary,
-        child: _buildBody(),
+        child: BlocBuilder<DashboardBloc, DashboardState>(
+          builder: (context, state) {
+            if (state is DashboardLoading) {
+              return _buildLoadingSkeleton();
+            }
+
+            if (state is DashboardError) {
+              return _buildErrorState(state.message);
+            }
+
+            if (state is DashboardLoaded) {
+              return _buildBody(state.stats);
+            }
+
+            return const SizedBox.shrink();
+          },
+        ),
       ),
-      bottomNavigationBar: _buildBottomNav(),
     );
   }
 
@@ -148,15 +135,7 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildBody() {
-    if (_isLoading) {
-      return _buildLoadingSkeleton();
-    }
-
-    if (_errorMessage != null) {
-      return _buildErrorState();
-    }
-
+  Widget _buildBody(DashboardStats stats) {
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppSpacing.pagePadding,
@@ -164,19 +143,15 @@ class _DashboardPageState extends State<DashboardPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Stats Cards
-          _buildStatsSection(),
+          _buildStatsSection(stats),
           const SizedBox(height: 24),
 
           // Charts Section
-          _buildChartsSection(),
+          _buildChartsSection(stats),
           const SizedBox(height: 24),
 
           // Quick Actions
-          _buildQuickActionsSection(),
-          const SizedBox(height: 24),
-
-          // Recent Activity placeholder
-          _buildRecentActivitySection(),
+          _buildQuickActionsSection(stats),
         ],
       ),
     );
@@ -195,26 +170,19 @@ class _DashboardPageState extends State<DashboardPage> {
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: 1.5,
-            children: List.generate(4, (_) => const StatsCardSkeleton()),
+            children: List.generate(5, (_) => const StatsCardSkeleton()),
           ),
           const SizedBox(height: 24),
-          // Action cards skeleton
-          ...List.generate(
-            3,
-            (_) => Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AppSkeleton(
-                height: 80,
-                borderRadius: AppRadius.borderRadiusXxl,
-              ),
-            ),
-          ),
+          // Chart skeleton
+          AppSkeleton(height: 220, borderRadius: AppRadius.borderRadiusXxl),
+          const SizedBox(height: 16),
+          AppSkeleton(height: 200, borderRadius: AppRadius.borderRadiusXxl),
         ],
       ),
     );
   }
 
-  Widget _buildErrorState() {
+  Widget _buildErrorState(String message) {
     return Center(
       child: Padding(
         padding: AppSpacing.pagePadding,
@@ -233,7 +201,7 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              _errorMessage ?? 'Terjadi kesalahan yang tidak diketahui',
+              message,
               style: AppTypography.body.copyWith(
                 color: AppColors.mutedForeground,
               ),
@@ -241,7 +209,9 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
-              onPressed: _loadDashboardData,
+              onPressed: () {
+                context.read<DashboardBloc>().add(const LoadDashboardEvent());
+              },
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Coba Lagi'),
             ),
@@ -251,9 +221,7 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildStatsSection() {
-    final stats = _stats?['stats'] as Map<String, dynamic>? ?? {};
-
+  Widget _buildStatsSection(DashboardStats stats) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -262,81 +230,167 @@ class _DashboardPageState extends State<DashboardPage> {
           style: AppTypography.h3.copyWith(color: AppColors.foreground),
         ),
         const SizedBox(height: 12),
-        GridView.count(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 2,
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.4,
+        // First row: 2 cards
+        Row(
           children: [
-            StatsCard(
-              label: 'Total Pasien',
-              value: '${stats['total_pasien'] ?? 0}',
-              icon: Icons.people_outline_rounded,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-            StatsCard(
-              label: 'Hari Ini',
-              value: '${stats['registrasi_hari_ini'] ?? 0}',
-              icon: Icons.calendar_today_rounded,
-              backgroundColor: AppColors.secondary,
-              foregroundColor: Colors.white,
-            ),
-            StatsCard(
-              label: 'Perlu Dilengkapi',
-              value: '${stats['perlu_dilengkapi'] ?? 0}',
-              icon: Icons.warning_amber_rounded,
-              accentColor: AppColors.statusPending,
-              iconBackgroundColor: AppColors.statusPending.withValues(
-                alpha: 0.1,
+            Expanded(
+              child: StatsCard(
+                label: 'Total Pasien',
+                value: '${stats.totalPasien}',
+                icon: Icons.people_outline_rounded,
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
               ),
-              iconColor: AppColors.statusPending,
             ),
-            StatsCard(
-              label: 'Siap Billing',
-              value: '${stats['siap_billing'] ?? 0}',
-              icon: Icons.check_circle_outline_rounded,
-              accentColor: AppColors.primary,
-              iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
-              iconColor: AppColors.primary,
+            const SizedBox(width: 12),
+            Expanded(
+              child: StatsCard(
+                label: 'Hari Ini',
+                value: '${stats.registrasiHariIni}',
+                icon: Icons.calendar_today_rounded,
+                backgroundColor: AppColors.secondary,
+                foregroundColor: Colors.white,
+              ),
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        // Second row: 3 cards
+        Row(
+          children: [
+            Expanded(
+              child: StatsCard(
+                label: 'Perlu Dilengkapi',
+                value: '${stats.perluDilengkapi}',
+                icon: Icons.warning_amber_rounded,
+                accentColor: AppColors.statusPending,
+                iconBackgroundColor: AppColors.statusPending.withValues(
+                  alpha: 0.1,
+                ),
+                iconColor: AppColors.statusPending,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: StatsCard(
+                label: 'Siap Billing',
+                value: '${stats.siapBilling}',
+                icon: Icons.check_circle_outline_rounded,
+                accentColor: AppColors.primary,
+                iconBackgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                iconColor: AppColors.primary,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Third row: Perlu Persetujuan (full width, highlighted)
+        if (stats.perluPersetujuan != null && stats.perluPersetujuan! > 0)
+          _buildPerluPersetujuanCard(stats.perluPersetujuan!),
       ],
     );
   }
 
-  Widget _buildChartsSection() {
-    final trendData = _stats?['trend'] as List<dynamic>? ?? [];
-    final statusData = _stats?['status_distribution'] as List<dynamic>? ?? [];
+  Widget _buildPerluPersetujuanCard(int count) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).pushNamed(
+          '/laporan/schedule',
+          arguments: {'status': 'perlu_persetujuan'},
+        );
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF9333EA), Color(0xFF7C3AED)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: AppRadius.borderRadiusXxl,
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF9333EA).withValues(alpha: 0.3),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Perlu Persetujuan',
+                    style: AppTypography.caption.copyWith(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '$count',
+                    style: AppTypography.h2.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Menunggu consent form',
+                    style: AppTypography.caption.copyWith(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Animated indicator
+            Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    blurRadius: 8,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-    // Convert trend data to chart format
-    final chartTrendData = trendData
-        .map((item) {
-          if (item is Map<String, dynamic>) {
-            return item;
-          }
-          return <String, dynamic>{};
-        })
-        .where((item) => item.isNotEmpty)
-        .toList();
+  Widget _buildChartsSection(DashboardStats stats) {
+    // Convert trend data
+    final chartTrendData =
+        stats.registrationTrend
+            ?.map((t) => {'date': t.date, 'count': t.count})
+            .toList() ??
+        [];
 
-    // Convert status data to chart format with labels
-    final chartStatusData = statusData
-        .map((item) {
-          if (item is Map<String, dynamic>) {
-            return {
-              'status': item['status'] ?? '',
-              'label': _getStatusLabel(item['status'] as String? ?? ''),
-              'count': item['count'] ?? 0,
-            };
-          }
-          return <String, dynamic>{};
-        })
-        .where((item) => item.isNotEmpty)
-        .toList();
+    // Convert status data
+    final chartStatusData =
+        stats.statusDistribution
+            ?.map(
+              (s) => {
+                'status': s.status,
+                'label': _getStatusLabel(s.status),
+                'count': s.count,
+              },
+            )
+            .toList() ??
+        [];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -352,12 +406,45 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         const SizedBox(height: 16),
         StatusDistributionChart(
+          title: 'Status Kunjungan',
+          unit: 'kunjungan',
           data: chartStatusData.cast<Map<String, dynamic>>(),
           height: 200,
         ),
+        const SizedBox(height: 16),
+        if (stats.tagihanStats?.distribution != null)
+          StatusDistributionChart(
+            title: 'Status Pembayaran',
+            unit: 'tagihan',
+            data: stats.tagihanStats!.distribution!.map((s) {
+              final label = _getTagihanStatusLabel(s.status);
+              Color? color;
+              switch (s.status) {
+                case 'belum_dicetak':
+                  color = AppColors.mutedForeground;
+                case 'belum_dibayar':
+                  color = AppColors.statusPending;
+                case 'sudah_dibayar':
+                  color = AppColors.secondary;
+                case 'partial':
+                  color = AppColors.primary;
+                case 'batal':
+                  color = AppColors.destructive;
+              }
+              return {
+                'status': s.status,
+                'label': label,
+                'count': s.count,
+                'color': color,
+              };
+            }).toList(),
+            height: 200,
+          ),
       ],
     );
   }
+
+
 
   String _getStatusLabel(String status) {
     switch (status) {
@@ -366,7 +453,7 @@ class _DashboardPageState extends State<DashboardPage> {
       case 'belum_diisi':
         return 'Belum Diisi';
       case 'belum_dibuat_tagihan':
-        return 'Belum Dibuat Tagihan';
+        return 'Siap Billing';
       case 'selesai':
         return 'Selesai';
       case 'batal':
@@ -376,7 +463,24 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
-  Widget _buildQuickActionsSection() {
+  String _getTagihanStatusLabel(String status) {
+    switch (status) {
+      case 'belum_dicetak':
+        return 'Belum Dicetak';
+      case 'belum_dibayar':
+        return 'Belum Dibayar';
+      case 'sudah_dibayar':
+        return 'Sudah Dibayar';
+      case 'partial':
+        return 'Bayar Sebagian';
+      case 'batal':
+        return 'Batal';
+      default:
+        return status;
+    }
+  }
+
+  Widget _buildQuickActionsSection(DashboardStats stats) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -386,12 +490,11 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         const SizedBox(height: 12),
         ActionCard(
-          title: 'Tambah Registrasi',
+          title: 'Tambah Kunjungan',
           subtitle: 'Daftarkan pasien baru',
           icon: Icons.add_circle_outline_rounded,
           backgroundColor: AppColors.primary,
           onTap: () {
-            // TODO: Navigate to create registration
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Fitur dalam pengembangan')),
             );
@@ -400,133 +503,24 @@ class _DashboardPageState extends State<DashboardPage> {
         const SizedBox(height: 12),
         ActionCard(
           title: 'Jadwal Pemeriksaan',
-          subtitle: 'Lihat daftar antrian hari ini',
+          subtitle: '${stats.perluDilengkapi} data belum lengkap',
           icon: Icons.calendar_month_rounded,
           gradient: AppColors.amberGradient,
           onTap: () {
-            // TODO: Navigate to schedule
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Fitur dalam pengembangan')),
-            );
+            Navigator.of(context).pushNamed('/laporan/schedule');
           },
         ),
         const SizedBox(height: 12),
         ActionCard(
           title: 'Kelola Tagihan',
-          subtitle: 'Proses pembayaran pasien',
+          subtitle: '${stats.tagihanStats?.totalPending ?? 0} tagihan pending',
           icon: Icons.receipt_long_rounded,
           backgroundColor: AppColors.secondary,
           onTap: () {
-            // TODO: Navigate to billing
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Fitur dalam pengembangan')),
-            );
+            Navigator.of(context).pushNamed('/tagihan');
           },
         ),
       ],
-    );
-  }
-
-  Widget _buildRecentActivitySection() {
-    return AppCard(
-      title: 'Aktivitas Terbaru',
-      description: 'Registrasi yang memerlukan tindakan',
-      content: Container(
-        padding: const EdgeInsets.symmetric(vertical: 32),
-        child: Center(
-          child: Column(
-            children: [
-              Icon(
-                Icons.inbox_rounded,
-                size: 48,
-                color: AppColors.mutedForeground.withValues(alpha: 0.3),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Belum ada aktivitas terbaru',
-                style: AppTypography.body.copyWith(
-                  color: AppColors.mutedForeground,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomNav() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(Icons.home_rounded, 'Beranda', true),
-              _buildNavItem(Icons.people_outline_rounded, 'Pasien', false),
-              _buildNavItem(Icons.assignment_outlined, 'Registrasi', false),
-              _buildNavItem(Icons.receipt_long_rounded, 'Tagihan', false),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(IconData icon, String label, bool isActive) {
-    return InkWell(
-      onTap: () {
-        if (!isActive) {
-          switch (label) {
-            case 'Pasien':
-              Navigator.of(context).pushNamed('/pasien');
-              break;
-            case 'Registrasi':
-              Navigator.of(context).pushNamed('/registrasi');
-              break;
-            case 'Tagihan':
-              Navigator.of(context).pushNamed('/tagihan');
-              break;
-            default:
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Halaman $label dalam pengembangan')),
-              );
-          }
-        }
-      },
-      borderRadius: AppRadius.borderRadiusLg,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isActive ? AppColors.primary : AppColors.mutedForeground,
-              size: 24,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                color: isActive ? AppColors.primary : AppColors.mutedForeground,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

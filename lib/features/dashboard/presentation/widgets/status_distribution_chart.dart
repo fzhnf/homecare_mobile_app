@@ -9,11 +9,15 @@ class StatusDistributionChart extends StatefulWidget {
   const StatusDistributionChart({
     super.key,
     required this.data,
+    required this.title,
+    this.unit = 'data',
     this.height = 200,
   });
 
   /// Data: list of maps with 'status', 'label', 'count', and optional 'color'.
   final List<Map<String, dynamic>> data;
+  final String title;
+  final String unit;
   final double height;
 
   @override
@@ -55,12 +59,12 @@ class _StatusDistributionChartState extends State<StatusDistributionChart> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Distribusi Status',
+            widget.title,
             style: AppTypography.h4.copyWith(color: AppColors.foreground),
           ),
           const SizedBox(height: 4),
           Text(
-            'Total: $total registrasi',
+            'Total: $total ${widget.unit}',
             style: AppTypography.caption.copyWith(
               color: AppColors.mutedForeground,
             ),
@@ -70,8 +74,8 @@ class _StatusDistributionChartState extends State<StatusDistributionChart> {
             child: Row(
               children: [
                 // Pie chart
-                Expanded(
-                  flex: 2,
+                SizedBox(
+                  width: 100,
                   child: PieChart(
                     PieChartData(
                       pieTouchData: PieTouchData(
@@ -91,13 +95,14 @@ class _StatusDistributionChartState extends State<StatusDistributionChart> {
                       ),
                       borderData: FlBorderData(show: false),
                       sectionsSpace: 2,
-                      centerSpaceRadius: 30,
+                      centerSpaceRadius: 25,
                       sections: _generateSections(total),
                     ),
                   ),
                 ),
+                const SizedBox(width: 24), // The Gap requested by user
                 // Legend
-                Expanded(flex: 3, child: _buildLegend()),
+                Expanded(child: _buildLegend()),
               ],
             ),
           ),
