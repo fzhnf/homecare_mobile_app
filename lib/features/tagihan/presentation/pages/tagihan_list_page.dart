@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/tagihan_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_decorations.dart';
-import '../../../../core/widgets/app_input.dart';
 import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/tagihan.dart';
@@ -20,15 +19,28 @@ class TagihanListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          TagihanListBloc(apiClient: context.read<ApiClient>())
+          TagihanListBloc(repository: context.read<TagihanRepository>())
             ..add(const LoadTagihanListEvent()),
       child: const _TagihanListView(),
     );
   }
 }
 
+/// Tagihan list content widget (for embedding in tabs without Scaffold/AppBar).
+class TagihanListContent extends StatelessWidget {
+  const TagihanListContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _TagihanListView(embedded: true);
+  }
+}
+
+
 class _TagihanListView extends StatefulWidget {
-  const _TagihanListView();
+  const _TagihanListView({this.embedded = false});
+  
+  final bool embedded;
 
   @override
   State<_TagihanListView> createState() => _TagihanListViewState();
@@ -38,6 +50,10 @@ class _TagihanListViewState extends State<_TagihanListView> {
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   StatusPembayaran? _selectedStatus;
+  
+  // Stats visibility
+  bool _showStats = true;
+  double _lastScrollOffset = 0;
 
   @override
   void initState() {
@@ -53,27 +69,49 @@ class _TagihanListViewState extends State<_TagihanListView> {
   }
 
   void _onScroll() {
+    // Handle infinite scroll
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       context.read<TagihanListBloc>().add(const LoadMoreTagihanEvent());
+    }
+    
+    // Handle stats visibility based on scroll direction
+    final currentOffset = _scrollController.offset;
+    if ((currentOffset - _lastScrollOffset).abs() > 10) {
+      final scrollingDown = currentOffset > _lastScrollOffset && currentOffset > 50;
+      final scrollingUp = currentOffset < _lastScrollOffset;
+      
+      if (scrollingDown && _showStats) {
+        setState(() => _showStats = false);
+      } else if (scrollingUp && !_showStats) {
+        setState(() => _showStats = true);
+      }
+      _lastScrollOffset = currentOffset;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.card,
-        title: Text(
-          'Tagihan',
-          style: AppTypography.h3.copyWith(color: AppColors.foreground),
-        ),
-        elevation: 0,
-      ),
-      body: Column(
+    final body = Container(
+      color: AppColors.background,
+      child: Column(
         children: [
-          _buildSearchAndFilter(),
+          // Collapsible stats and filter bar with smooth animation
+          AnimatedCrossFade(
+            duration: const Duration(milliseconds: 250),
+            sizeCurve: Curves.easeInOut,
+            firstChild: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildStatsBar(),
+                _buildStatusFilter(),
+              ],
+            ),
+            secondChild: const SizedBox.shrink(),
+            crossFadeState: _showStats 
+                ? CrossFadeState.showFirst 
+                : CrossFadeState.showSecond,
+          ),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () async {
@@ -98,40 +136,141 @@ class _TagihanListViewState extends State<_TagihanListView> {
         ],
       ),
     );
+    
+    // In embedded mode, return body directly (no Scaffold wrapper)
+    if (widget.embedded) {
+      return body;
+    }
+    
+    // Full page mode with Scaffold and AppBar
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        backgroundColor: AppColors.card,
+        title: Text(
+          'Tagihan',
+          style: AppTypography.h3.copyWith(color: AppColors.foreground),
+        ),
+        elevation: 0,
+      ),
+      body: body,
+    );
   }
 
-  Widget _buildSearchAndFilter() {
+
+  Widget _buildStatsBar() {
+    return BlocBuilder<TagihanListBloc, TagihanState>(
+      builder: (context, state) {
+        int total = 0;
+        int lunas = 0;
+        int belumBayar = 0;
+        double totalNilai = 0;
+
+        if (state is TagihanLoaded) {
+          total = state.tagihanList.length; // Approximate total from loaded list
+          lunas = state.tagihanList.where((e) => e.statusPembayaran == StatusPembayaran.sudahDibayar).length;
+          belumBayar = state.tagihanList.where((e) => e.statusPembayaran == StatusPembayaran.belumDibayar).length;
+          totalNilai = state.tagihanList.fold(0, (sum, e) => sum + e.biayaYangHarusDibayar);
+        }
+
+        if (total == 0) return const SizedBox.shrink();
+
+        return Column(
+          children: [
+            // Segmented Bar
+            SizedBox(
+              height: 4,
+              child: Row(
+                children: [
+                  if (lunas > 0)
+                    Expanded(
+                      flex: lunas,
+                      child: Container(color: AppColors.secondary),
+                    ),
+                  if (belumBayar > 0)
+                    Expanded(
+                      flex: belumBayar,
+                      child: Container(color: AppColors.statusPending),
+                    ),
+                  if (total > (lunas + belumBayar))
+                    Expanded(
+                      flex: total - (lunas + belumBayar),
+                      child: Container(color: AppColors.muted),
+                    ),
+                ],
+              ),
+            ),
+            // Legend
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: const BoxDecoration(
+                color: AppColors.card,
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildCompactStat('Total', total.toString(), AppColors.primary),
+                    const SizedBox(width: 12),
+                    _buildCompactStat('Lunas', lunas.toString(), AppColors.secondary),
+                    const SizedBox(width: 12),
+                    _buildCompactStat('Belum Bayar', belumBayar.toString(), AppColors.statusPending),
+                    const SizedBox(width: 12),
+                    _buildCompactStat('Nilai: ${Formatters.formatCurrency(totalNilai)}', '', Colors.transparent),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCompactStat(String label, String value, Color color) {
+    return Row(
+      children: [
+        if (color != Colors.transparent) ...[
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+        ],
+        Text(
+          '$label: ',
+          style: const TextStyle(fontSize: 12, color: AppColors.mutedForeground, fontWeight: FontWeight.w500),
+        ),
+        if (value.isNotEmpty)
+          Text(
+            value,
+            style: const TextStyle(fontSize: 12, color: AppColors.foreground, fontWeight: FontWeight.bold),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildStatusFilter() {
     return Container(
       padding: const EdgeInsets.all(16),
       color: AppColors.card,
-      child: Column(
-        children: [
-          SearchInput(
-            controller: _searchController,
-            hint: 'Cari No. Invoice, Nama Pasien...',
-            onChanged: (value) {
-              context.read<TagihanListBloc>().add(
-                SearchTagihanEvent(query: value),
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildStatusChip(null, 'Semua'),
-                const SizedBox(width: 8),
-                ...StatusPembayaran.values.map(
-                  (status) => Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _buildStatusChip(status, status.label),
-                  ),
-                ),
-              ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildStatusChip(null, 'Semua'),
+            const SizedBox(width: 8),
+            ...StatusPembayaran.values.map(
+              (status) => Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _buildStatusChip(status, status.label),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

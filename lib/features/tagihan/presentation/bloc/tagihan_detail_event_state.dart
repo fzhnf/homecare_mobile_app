@@ -30,13 +30,15 @@ class RefreshTagihanDetailEvent extends TagihanDetailEvent {
 }
 
 /// Mark tagihan as paid.
+/// Mark tagihan as paid.
 class MarkAsPaidEvent extends TagihanDetailEvent {
-  const MarkAsPaidEvent({required this.tagihanId});
+  const MarkAsPaidEvent({required this.tagihanId, required this.dicetakOleh});
 
   final int tagihanId;
+  final String dicetakOleh;
 
   @override
-  List<Object?> get props => [tagihanId];
+  List<Object?> get props => [tagihanId, dicetakOleh];
 }
 
 /// Download PDF invoice.

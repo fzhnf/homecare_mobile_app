@@ -1,12 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_endpoints.dart';
-import '../../data/models/tagihan_model.dart';
+import '../../domain/repositories/tagihan_repository.dart';
 import 'tagihan_detail_event_state.dart';
 
 /// Tagihan detail BLoC.
 class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
-  TagihanDetailBloc({required this.apiClient})
+  TagihanDetailBloc({required this.repository})
     : super(const TagihanDetailInitial()) {
     on<LoadTagihanDetailEvent>(_onLoad);
     on<RefreshTagihanDetailEvent>(_onRefresh);
@@ -14,7 +12,7 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
     on<DownloadPdfEvent>(_onDownloadPdf);
   }
 
-  final ApiClient apiClient;
+  final TagihanRepository repository;
 
   Future<void> _onLoad(
     LoadTagihanDetailEvent event,
@@ -40,23 +38,16 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
 
     emit(currentState.copyWith(isProcessing: true));
 
-    try {
-      await apiClient.post(ApiEndpoints.tagihanMarkPaid(event.tagihanId));
+    final result = await repository.markAsPaid(event.tagihanId, event.dicetakOleh).run();
 
-      // Refresh the detail to get updated status
-      final response = await apiClient.get(
-        ApiEndpoints.tagihanDetail(event.tagihanId),
-      );
-      final responseData = response.data as Map<String, dynamic>;
-      final tagihanData =
-          responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
-      final tagihan = TagihanModel.fromJson(tagihanData);
-
-      emit(PaymentMarkedState(tagihan: tagihan));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(TagihanDetailError(message: message));
-    }
+    result.fold(
+      (failure) {
+        emit(TagihanDetailError(message: failure.message ?? 'Gagal menandai lunas'));
+      },
+      (tagihan) {
+        emit(PaymentMarkedState(tagihan: tagihan));
+      },
+    );
   }
 
   Future<void> _onDownloadPdf(
@@ -68,32 +59,28 @@ class TagihanDetailBloc extends Bloc<TagihanDetailEvent, TagihanDetailState> {
 
     emit(currentState.copyWith(isProcessing: true));
 
-    try {
-      final fileName = 'tagihan_${event.tagihanId}.pdf';
-      await apiClient.downloadFile(
-        ApiEndpoints.tagihanDownloadPdf(event.tagihanId),
-        fileName,
-      );
+    final result = await repository.downloadPdf(event.tagihanId).run();
 
-      emit(PdfDownloadedState(filePath: fileName));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(TagihanDetailError(message: message));
-    }
+    result.fold(
+      (failure) {
+        emit(TagihanDetailError(message: failure.message ?? 'Gagal mengunduh PDF'));
+      },
+      (filePath) {
+        emit(PdfDownloadedState(filePath: filePath));
+      },
+    );
   }
 
   Future<void> _fetchDetail(Emitter<TagihanDetailState> emit, int id) async {
-    try {
-      final response = await apiClient.get(ApiEndpoints.tagihanDetail(id));
-      final responseData = response.data as Map<String, dynamic>;
-      // The API nests tagihan data under 'tagihan' key
-      final tagihanData =
-          responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
-      final tagihan = TagihanModel.fromJson(tagihanData);
-      emit(TagihanDetailLoaded(tagihan: tagihan));
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(TagihanDetailError(message: message));
-    }
+    final result = await repository.getTagihanDetail(id).run();
+
+    result.fold(
+      (failure) {
+        emit(TagihanDetailError(message: failure.message ?? 'Terjadi kesalahan'));
+      },
+      (tagihan) {
+        emit(TagihanDetailLoaded(tagihan: tagihan));
+      },
+    );
   }
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_filex/open_filex.dart';
-import '../../../../core/network/api_client.dart';
+import '../../domain/repositories/tagihan_repository.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_decorations.dart';
@@ -12,6 +12,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../domain/entities/tagihan.dart';
 import '../bloc/tagihan_detail_bloc.dart';
 import '../bloc/tagihan_detail_event_state.dart';
+import '../../../registrasi/presentation/pages/registrasi_detail_page.dart';
 
 /// Tagihan detail page.
 class TagihanDetailPage extends StatelessWidget {
@@ -23,7 +24,7 @@ class TagihanDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          TagihanDetailBloc(apiClient: context.read<ApiClient>())
+          TagihanDetailBloc(repository: context.read<TagihanRepository>())
             ..add(LoadTagihanDetailEvent(id: tagihanId)),
       child: const _TagihanDetailView(),
     );
@@ -179,37 +180,104 @@ class _TagihanDetailView extends StatelessWidget {
     Tagihan tagihan,
     bool isProcessing,
   ) {
-    return SingleChildScrollView(
-      padding: AppSpacing.pagePadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Invoice Header
-          _buildHeaderCard(tagihan),
-          const SizedBox(height: 16),
-
-          // Patient & Registration Info
-          if (tagihan.registrasi != null) ...[
-            _buildRegistrasiCard(tagihan),
+    return RefreshIndicator(
+      onRefresh: () async {
+        context.read<TagihanDetailBloc>().add(
+          LoadTagihanDetailEvent(id: tagihan.id),
+        );
+      },
+      child: SingleChildScrollView(
+        padding: AppSpacing.pagePadding,
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Invoice Header
+            _buildHeaderCard(tagihan),
             const SizedBox(height: 16),
-          ],
 
-          // Invoice Items
-          if (tagihan.items != null && tagihan.items!.isNotEmpty) ...[
-            _buildItemsCard(tagihan),
+            // Patient & Registration Info
+            if (tagihan.registrasi != null) ...[
+              _buildRegistrasiCard(tagihan),
+              const SizedBox(height: 16),
+            ],
+
+            // Invoice Items
+            if (tagihan.items != null && tagihan.items!.isNotEmpty) ...[
+              _buildItemsCard(tagihan),
+              const SizedBox(height: 16),
+            ],
+
+            // Total Summary
+            _buildTotalCard(tagihan),
             const SizedBox(height: 16),
-          ],
 
-          // Total Summary
-          _buildTotalCard(tagihan),
-          const SizedBox(height: 16),
+            // Mark as Paid Button (if not already paid)
+            if (tagihan.statusPembayaran.isPending) ...[
+              _buildMarkAsPaidButton(context, tagihan, isProcessing),
+              const SizedBox(height: 16),
+              AppButton(
+                onPressed: () {
+                  if (tagihan.registrasi != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => RegistrasiDetailPage(
+                          registrasiId: tagihan.registrasi!.id,
+                        ),
+                      ),
+                    );
+                  } else {
+                    Navigator.of(context).pop();
+                  }
+                },
+                variant: ButtonVariant.ghost,
+                fullWidth: true,
+                icon: Icons.medical_services_outlined,
+                child: const Text('Lihat Data Klinis'),
+              ),
+              const SizedBox(height: 24),
+            ],
 
-          // Mark as Paid Button (if not already paid)
-          if (tagihan.statusPembayaran.isPending) ...[
-            _buildMarkAsPaidButton(context, tagihan, isProcessing),
-            const SizedBox(height: 24),
+            if (!tagihan.statusPembayaran.isPending) ...[
+              const SizedBox(height: 16),
+              AppButton(
+                onPressed: () {
+                  context.read<TagihanDetailBloc>().add(
+                    DownloadPdfEvent(tagihanId: tagihan.id),
+                  );
+                },
+                variant: ButtonVariant.outline,
+                fullWidth: true,
+                size: ButtonSize.lg,
+                icon: Icons.picture_as_pdf_rounded,
+                child: const Text('Cetak / Download PDF'),
+              ),
+              const SizedBox(height: 16),
+              AppButton(
+                onPressed: () {
+                  if (tagihan.registrasi != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => RegistrasiDetailPage(
+                          registrasiId: tagihan.registrasi!.id,
+                        ),
+                      ),
+                    );
+                  } else {
+                    Navigator.of(context).pop();
+                  }
+                },
+                variant: ButtonVariant.ghost,
+                fullWidth: true,
+                icon: Icons.medical_services_outlined,
+                child: const Text('Lihat Data Klinis'),
+              ),
+              const SizedBox(height: 24),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -319,7 +387,7 @@ class _TagihanDetailView extends StatelessWidget {
             _buildDetailRow('Nama', reg.pasien!.nama),
             _buildDetailRow('MRN', reg.pasien!.mrn),
           ],
-          _buildDetailRow('No. Registrasi', reg.noReg),
+          _buildDetailRow('No. Kunjungan', reg.noReg),
           _buildDetailRow('Jenis Kunjungan', reg.jenisKunjungan),
           _buildDetailRow(
             'Tanggal Layanan',
@@ -452,13 +520,18 @@ class _TagihanDetailView extends StatelessWidget {
       borderColor: AppColors.primary,
       content: Column(
         children: [
-          _buildTotalRow('Total Biaya', tagihan.formattedTotal, isTotal: false),
-          if (tagihan.deposit > 0)
+          if (tagihan.deposit > 0) ...[
+            _buildTotalRow(
+              'Total Biaya',
+              tagihan.formattedTotal,
+              isTotal: false,
+            ),
             _buildTotalRow(
               'Deposit',
               'Rp ${Formatters.formatNumber(tagihan.deposit)}',
               isTotal: false,
             ),
+          ],
           const Divider(),
           _buildTotalRow(
             'Jumlah Dibayar',
@@ -486,15 +559,19 @@ class _TagihanDetailView extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: isTotal
-                ? AppTypography.h4.copyWith(
-                    color: AppColors.foreground,
-                    fontWeight: FontWeight.w600,
-                  )
-                : AppTypography.body.copyWith(color: AppColors.mutedForeground),
+          Expanded(
+            child: Text(
+              label,
+              style: isTotal
+                  ? AppTypography.h4.copyWith(
+                      color: AppColors.foreground,
+                      fontWeight: FontWeight.w600,
+                    )
+                  : AppTypography.body
+                      .copyWith(color: AppColors.mutedForeground),
+            ),
           ),
+          const SizedBox(width: 8),
           Text(
             value,
             style: isTotal
@@ -511,27 +588,68 @@ class _TagihanDetailView extends StatelessWidget {
     Tagihan tagihan,
     bool isLoading,
   ) {
-    return AppButton(
-      onPressed: isLoading
-          ? null
-          : () {
-              _showConfirmDialog(context, tagihan);
-            },
-      isLoading: isLoading,
-      fullWidth: true,
-      size: ButtonSize.lg,
-      icon: Icons.check_circle_outline_rounded,
-      child: const Text('Tandai Lunas'),
+    return Column(
+      children: [
+        AppButton(
+          onPressed: isLoading
+              ? null
+              : () {
+                  _showConfirmDialog(context, tagihan);
+                },
+          isLoading: isLoading,
+          fullWidth: true,
+          size: ButtonSize.lg,
+          icon: Icons.check_circle_outline_rounded,
+          child: const Text('Tandai Lunas'),
+        ),
+        const SizedBox(height: 16),
+        AppButton(
+          onPressed: () {
+            context.read<TagihanDetailBloc>().add(
+              DownloadPdfEvent(tagihanId: tagihan.id),
+            );
+          },
+          variant: ButtonVariant.outline,
+          fullWidth: true,
+          size: ButtonSize.lg,
+          icon: Icons.picture_as_pdf_rounded,
+          child: const Text('Cetak / Download PDF'),
+        ),
+      ],
     );
   }
 
   void _showConfirmDialog(BuildContext context, Tagihan tagihan) {
+    final controller = TextEditingController();
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Konfirmasi Pembayaran'),
-        content: Text(
-          'Apakah Anda yakin ingin menandai tagihan ${tagihan.noInvoice} sebagai lunas?',
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Apakah Anda yakin ingin menandai tagihan ${tagihan.noInvoice} sebagai lunas?',
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Nama Kasir / Penerima',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: 'Masukkan nama...',
+                border: OutlineInputBorder(),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -540,9 +658,16 @@ class _TagihanDetailView extends StatelessWidget {
           ),
           ElevatedButton(
             onPressed: () {
+              if (controller.text.trim().isEmpty) {
+                // Simple validation
+                return;
+              }
               Navigator.of(dialogContext).pop();
               context.read<TagihanDetailBloc>().add(
-                MarkAsPaidEvent(tagihanId: tagihan.id),
+                MarkAsPaidEvent(
+                  tagihanId: tagihan.id,
+                  dicetakOleh: controller.text.trim(),
+                ),
               );
             },
             child: const Text('Ya, Tandai Lunas'),

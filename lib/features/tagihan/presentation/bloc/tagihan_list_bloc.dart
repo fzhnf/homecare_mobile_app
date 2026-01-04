@@ -1,13 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../../core/network/api_client.dart';
-import '../../../../core/network/api_endpoints.dart';
-import '../../data/models/tagihan_model.dart';
 import '../../domain/entities/tagihan.dart';
+import '../../domain/repositories/tagihan_repository.dart';
 import 'tagihan_list_event_state.dart';
 
 /// Tagihan list BLoC.
 class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
-  TagihanListBloc({required this.apiClient}) : super(const TagihanInitial()) {
+  TagihanListBloc({required this.repository}) : super(const TagihanInitial()) {
     on<LoadTagihanListEvent>(_onLoad);
     on<RefreshTagihanListEvent>(_onRefresh);
     on<LoadMoreTagihanEvent>(_onLoadMore);
@@ -15,7 +13,7 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
     on<SearchTagihanEvent>(_onSearch);
   }
 
-  final ApiClient apiClient;
+  final TagihanRepository repository;
   String? _currentSearch;
   StatusPembayaran? _currentStatus;
 
@@ -74,58 +72,40 @@ class TagihanListBloc extends Bloc<TagihanEvent, TagihanState> {
     required int page,
     bool append = false,
   }) async {
-    try {
-      final queryParams = <String, dynamic>{'page': page, 'per_page': 15};
+    final result = await repository.getTagihanList(
+      page: page,
+      search: _currentSearch,
+      status: _currentStatus,
+    ).run();
 
-      if (_currentSearch != null && _currentSearch!.isNotEmpty) {
-        queryParams['search'] = _currentSearch;
-      }
-
-      if (_currentStatus != null) {
-        queryParams['status_pembayaran'] = _currentStatus!.value;
-      }
-
-      final response = await apiClient.get(
-        ApiEndpoints.tagihan,
-        queryParameters: queryParams,
-      );
-
-      final responseData = response.data as Map<String, dynamic>;
-      // The API nests pagination data under 'tagihan' key
-      final data =
-          responseData['tagihan'] as Map<String, dynamic>? ?? responseData;
-      final items = (data['data'] as List<dynamic>? ?? [])
-          .map((e) => TagihanModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-
-      final currentPage = data['current_page'] as int? ?? 1;
-      final lastPage = data['last_page'] as int? ?? 1;
-
-      if (append && state is TagihanLoaded) {
-        final currentState = state as TagihanLoaded;
-        emit(
-          TagihanLoaded(
-            tagihanList: [...currentState.tagihanList, ...items],
-            currentPage: currentPage,
-            lastPage: lastPage,
-            search: _currentSearch,
-            statusFilter: _currentStatus,
-          ),
-        );
-      } else {
-        emit(
-          TagihanLoaded(
-            tagihanList: items,
-            currentPage: currentPage,
-            lastPage: lastPage,
-            search: _currentSearch,
-            statusFilter: _currentStatus,
-          ),
-        );
-      }
-    } catch (e) {
-      final message = e.toString().replaceAll('Exception: ', '');
-      emit(TagihanError(message: message));
-    }
+    result.fold(
+      (failure) {
+        emit(TagihanError(message: failure.message ?? 'Terjadi kesalahan'));
+      },
+      (data) {
+        if (append && state is TagihanLoaded) {
+          final currentState = state as TagihanLoaded;
+          emit(
+            TagihanLoaded(
+              tagihanList: [...currentState.tagihanList, ...data.items],
+              currentPage: data.currentPage,
+              lastPage: data.lastPage,
+              search: _currentSearch,
+              statusFilter: _currentStatus,
+            ),
+          );
+        } else {
+          emit(
+            TagihanLoaded(
+              tagihanList: data.items,
+              currentPage: data.currentPage,
+              lastPage: data.lastPage,
+              search: _currentSearch,
+              statusFilter: _currentStatus,
+            ),
+          );
+        }
+      },
+    );
   }
 }
